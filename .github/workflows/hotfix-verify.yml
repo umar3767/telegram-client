@@ -1,0 +1,28 @@
+name: FOUNDATION HOTFIX verification
+on:
+  push:
+    branches: [foundation-hotfix]
+    paths: ['scripts/emulator-smoke.sh', 'scripts/startup-smoke.py', '.github/workflows/hotfix-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android15:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require unchanged app and successful build, lint and JVM tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git diff --exit-code b544568c4711f8a95d6531eb1ea7910c600dcedb HEAD -- . ':!.github/workflows' ':!scripts/emulator-smoke.sh' ':!scripts/startup-smoke.py'
+          gh api "repos/$GH_REPO/actions/jobs/160168082971" --jq .conclusion | grep -Fx success
+          gh run download 51808584246 --name foundation-debug
+          echo '18c3d3e3f6c18113dcc94ccc31a2a002d136f328584bb53338ea523cc2e5329c  Unofficial-Telegram-0.29.3.1817-debug.apk' | sha256sum -c -
+      - name: Android 15 startup
+        run: bash scripts/emulator-smoke.sh

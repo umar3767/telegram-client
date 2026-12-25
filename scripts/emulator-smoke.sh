@@ -7,9 +7,19 @@ if [[ ! -w /dev/kvm ]]; then
   sudo chgrp "$(id -gn)" /dev/kvm
   sudo chmod g+rw /dev/kvm
 fi
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+mkdir -p "$ANDROID_AVD_HOME"
 image='system-images;android-35;google_apis;x86_64'
 sdkmanager --install 'emulator' 'platform-tools' "$image"
 echo no | avdmanager create avd -n foundation35 -k "$image" -d pixel_6
+if [[ ! -f "$ANDROID_AVD_HOME/foundation35.ini" ]]; then
+  profile=$(find "$HOME" -name foundation35.ini -print -quit)
+  test -n "$profile"
+  export ANDROID_AVD_HOME="$(dirname "$profile")"
+fi
+emulator -list-avds | grep -Fx foundation35
 adb start-server
 emulator -avd foundation35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
