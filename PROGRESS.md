@@ -1,12 +1,12 @@
 # Progress
 
-## FOUNDATION — local debug build verified, hosted CI pending
+## FOUNDATION — completed for debug build and CI
 
 - Imported TGX-Android/Telegram-X v0.29.1.1817 (2258d6dbb5c2a163dd017a1607dce3b783292502). Preserved GPLv3 LICENSE, notices, UPSTREAM.md and original setup entry point under scripts/upstream-setup.sh. Verified all 31 index gitlinks against upstream, including the TDLib wrapper. TDLib source checked out at 42e6a5259551178d1dab54a22ad96d14bd906e20.
 - Proposed debug identity dev.umar.tgclient / Unofficial Telegram. Removed upstream service configurations from the import and put non-working placeholders in local.properties.sample. Owner API credentials, push services, compliant release assets and signing remain external. No login or release tested.
 - Verified preinstalled Git LFS 3.6.1. Installed Temurin 25.0.2+10, Android CLI 22.0 (15859902). Aligned the wrapper JAR to the official Gradle 9.8.0 SHA-256 and pinned the distribution checksum. Fixed Java proxy routing and read-only Android/JGit home paths. Gradle caches are under /workspace/tools.
 - Installed Markdown-only ponytail-review and ponytail-debt from DietrichGebert/ponytail c01848810e995f356b91dfcf5d1d24fa8c5dda67 with MIT notices. Verified front matter and byte equality. No base skill duplicate or automatic hooks.
-- Added GitHub Actions workflow with pinned actions, Gradle caching, concurrency cancellation and manual or main triggers. YAML structure and shell syntax checked locally. No push or hosted execution.
+- Added GitHub Actions workflow with pinned actions, Gradle caching, concurrency cancellation and manual or main triggers. YAML structure and shell syntax checked locally. Hosted results are recorded below.
 
 ## Local checks
 
@@ -23,7 +23,15 @@
 - :app:lintLatestUniversalDebug completed with no new issues. The existing lint-baseline.xml suppressed 17 warnings. :app:testLatestUniversalDebugUnitTest returned NO-SOURCE. No JVM tests ran.
 - After resolving the Opus include error, :app:assembleLatestUniversalDebug succeeded in 13m 59s, 18 tasks executed and 201 up-to-date. The generated version name differs from the upstream tag. Version code 1817000, package dev.umar.tgclient.
 - bash scripts/check-debug-apk.sh passed for app/build/outputs/apk/latestUniversal/debug/Unofficial-Telegram-0.29.3.1817-debug.apk. Verified APK v2 signature, alignment, debug flag, launcher activity, DEX and native libraries for both ARM ABIs. SHA-256 0c18344bee7bdafdd927415544e2dffcb42c4a5b4d4a7698461280b5ed51bb1d. No device execution or account login.
-- GitHub API reported zero published workflows and runs. Local actionlint v1.7.12 passed. The workflow includes APK verification. Remote execution still requires publication.
+- Local actionlint v1.7.12 passed. The workflow includes APK verification.
 - Checked UI/UX Pro Max v2.15.0. Its Android stack targets Jetpack Compose. Compatibility with the existing Android Views implementation is unconfirmed, so it was not installed. RTK OSS v1.4.0 for x86_64 Linux was installed locally at /workspace/tools/rtk-1.4.0/rtk after verifying release archive SHA-256 73a40ba6c7a1c4d2dc92f59976dfb043203e52d714d20efc906297a254a7a838. Version and log filtering smoke checks passed. Telemetry disabled, no hooks or proxy.
+
+## Hosted CI and downloadable APK
+
+- Branch `foundation-ci`, tag [foundation-1817](https://github.com/umar3767/telegram-client/tree/foundation-1817) at `45e6d8e0447c038a49cb4c7f671bae40f11ed78b`. Main unchanged.
+- Two runner setup failures were corrected before compilation. Temurin 25.0.2 resolves to 25.0.2+10 LTS. SDK Manager is now located under ANDROID_HOME with a verified CLI fallback.
+- [GitHub Actions 51753343124](https://github.com/umar3767/telegram-client/actions/runs/51753343124) succeeded. Gradle completed in 19m 30s. Git setup validation remained enabled. Lint found no new issues with 17 baseline warnings. JVM test task reported NO-SOURCE. APK smoke checks passed, including v2 signing, alignment, launcher and ARM libraries.
+- [Publication 51756467741](https://github.com/umar3767/telegram-client/actions/runs/51756467741) reused the CI artifact without rebuilding. The one-time publisher was removed. A public download of the [debug APK](https://github.com/umar3767/telegram-client/releases/download/foundation-1817/Unofficial-Telegram-0.29.3.1817-debug.apk) matched SHA-256 `32db457f3bbb4363caa3dbc149484d450c70f076e48b5a48b01d37c46eb462b6`. The earlier local build has a different checksum and may use a different debug key.
+- Android 7.0+ (API 24), ARM64 or ARMv7. Installation and runtime on a physical phone remain unverified. This prerelease uses placeholder Telegram API settings and no owner Firebase configuration. It is intended for installation checks only.
 
 DESIGN & MOTION, PRIVACY and FINAL AUDIT have not started.

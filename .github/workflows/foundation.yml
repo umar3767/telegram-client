@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**/*.md', '.agents/**', '.github/workflows/publish-foundation.yml']
+    paths-ignore: ['**/*.md', '.agents/**']
 permissions:
   contents: read
 concurrency:
