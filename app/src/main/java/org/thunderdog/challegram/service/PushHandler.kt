@@ -12,14 +12,16 @@ import tgx.td.stringify
 
 class PushHandler : PushManager {
   override fun onNewToken(service: Service, token: DeviceToken) {
+    if (org.thunderdog.challegram.ApiSession.credentials() == null) return
     AppContext.init(service.applicationContext)
-    log("onNewToken %s, sending to all accounts", token)
+    log("onNewToken, sending to all accounts")
     TdlibManager.instance().runWithWakeLock { manager ->
       manager.setDeviceToken(token)
     }
   }
 
   override fun onMessageReceived(service: Service, message: Map<String, Any>, sentTime: Long, ttl: Int) {
+    if (org.thunderdog.challegram.ApiSession.credentials() == null) return
     AppContext.init(service.applicationContext)
     val pushId = Settings.instance().newPushId()
 

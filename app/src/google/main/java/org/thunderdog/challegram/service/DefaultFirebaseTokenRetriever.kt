@@ -29,7 +29,7 @@ abstract class DefaultFirebaseTokenRetriever : DeviceTokenRetriever("firebase") 
 
   companion object {
     fun extractFirebaseErrorName(e: Throwable): String {
-      val message: String = e.message!!
+      val message: String = e.message ?: return e.javaClass.simpleName
       if (!isEmpty(message)) {
         val matcher = Pattern.compile("(?<=: )[A-Z_]+$").matcher(message)
         if (matcher.find()) {

@@ -98,8 +98,6 @@ data class ApplicationConfig(
   val leveldbVersion: String,
   val emojiVersion: Int,
 
-  val telegramApiId: Int,
-  val telegramApiHash: String,
   val safetyNetToken: String?,
   val appDownloadUrl: String?,
   val googlePlayUrl: String?,

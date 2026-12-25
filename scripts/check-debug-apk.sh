@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check the packaged output even when the variant has no JVM test sources.
+# Verify the signed APK before handing it to the emulator.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools="${ANDROID_HOME:?}/build-tools/$(bash scripts/read-property.sh version.properties version.build_tools)"
@@ -11,10 +11,10 @@ if (( ${#apks[@]} != 1 )); then
 fi
 apk=${apks[0]}
 "$tools/apksigner" verify --verbose "$apk"
-"$tools/zipalign" -c 4 "$apk"
+"$tools/zipalign" -c -P 16 4 "$apk"
 badging=$("$tools/aapt2" dump badging "$apk")
 grep -E "^package: name='dev\.umar\.tgclient'" <<<"$badging"
-grep '^launchable-activity:' <<<"$badging"
+grep -E "^launchable-activity: name='org\.thunderdog\.challegram\.ApiSetupActivity'" <<<"$badging"
 grep '^application-debuggable' <<<"$badging"
 files=$(unzip -Z1 "$apk")
 grep -Fx 'classes.dex' <<<"$files"

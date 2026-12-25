@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:fillViewport="true"
+    android:importantForAutofill="noExcludeDescendants">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:orientation="vertical" android:gravity="center_vertical" android:padding="24dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/api_title" android:textAppearance="?android:attr/textAppearanceLarge"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:text="@string/api_help" android:autoLink="web"/>
+    <EditText android:id="@+id/api_id" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:inputType="number" android:hint="@string/api_id_hint"
+        android:saveEnabled="false" android:imeOptions="flagNoPersonalizedLearning|actionNext"/>
+    <EditText android:id="@+id/api_hash" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:inputType="textPassword" android:hint="@string/api_hash_hint" android:saveEnabled="false"
+        android:imeOptions="flagNoPersonalizedLearning|actionDone"/>
+    <TextView android:id="@+id/api_error" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite" android:layout_marginTop="8dp"/>
+    <Button android:id="@+id/api_save" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:enabled="false" android:text="@string/api_continue"/>
+  </LinearLayout>
+</ScrollView>

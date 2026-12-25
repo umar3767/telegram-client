@@ -19,6 +19,10 @@ object AppContext {
       }
       this.context = context
     }
+  }
+
+  internal fun start() {
+    val context = get()
     initApplication()
     if (DeviceUtils.isTestLabDevice(context)) {
       // Important: Do not import.

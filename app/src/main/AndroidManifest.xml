@@ -357,6 +357,14 @@
       android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|locale|layoutDirection|uiMode"
       android:launchMode="singleTask"
       android:windowSoftInputMode="stateHidden|adjustPan"
+      android:exported="false" />
+
+    <activity
+      android:name=".ApiSetupActivity"
+      android:theme="@android:style/Theme.Material.Light.NoActionBar"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|locale|layoutDirection|uiMode"
+      android:launchMode="standard"
+      android:windowSoftInputMode="stateHidden|adjustResize"
       android:exported="true">
       <intent-filter android:label="@string/AppName">
         <action android:name="android.intent.action.MAIN" />

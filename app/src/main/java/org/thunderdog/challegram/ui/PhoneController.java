@@ -39,6 +39,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.ApiCredentials;
+import org.thunderdog.challegram.ApiSession;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.R;
@@ -1123,6 +1125,11 @@ public class PhoneController extends EditBaseController<Void> implements Setting
       tdlib.contacts().forceEnable(syncContacts);*/
     }
 
+    ApiCredentials credentials = ApiSession.credentials();
+    if (mode == MODE_LOGIN && tdlib.isWaitingForNetwork()) {
+      showError(R.string.api_offline);
+      return true;
+    }
     showError(null);
     setInProgress(true);
 
@@ -1180,7 +1187,13 @@ public class PhoneController extends EditBaseController<Void> implements Setting
             break;
           }
           case TdApi.Error.CONSTRUCTOR: {
-            HelpInfo help = handleRichError(phone, (TdApi.Error) object);
+            TdApi.Error error = (TdApi.Error) object;
+            if (mode == MODE_LOGIN && credentials != null && ApiCredentials.rejected(error.code, error.message)) {
+              showError(R.string.api_rejected);
+              ApiSession.reject(credentials, tdlib::reopenWithNewApiCredentials);
+              break;
+            }
+            HelpInfo help = handleRichError(phone, error);
             if (help != null) {
               CharSequence message = Lang.getMarkdownString(this, help.info, TD.toErrorString(help.error));
               if (message instanceof Spannable) {

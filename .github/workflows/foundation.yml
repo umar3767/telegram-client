@@ -2,7 +2,7 @@ name: Android Foundation
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, foundation-hotfix]
     paths-ignore: ['**/*.md', '.agents/**']
 permissions:
   contents: read
@@ -29,6 +29,14 @@ jobs:
         run: bash scripts/setup.sh
       - name: Debug build, lint and unit tests
         run: ./gradlew --max-workers=3 --continue :app:assembleLatestUniversalDebug :app:lintLatestUniversalDebug :app:testLatestUniversalDebugUnitTest
+      - name: Require regression tests to have run
+        run: |
+          python3 - <<'PY'
+          from xml.etree import ElementTree
+          suite = ElementTree.parse("app/build/test-results/testLatestUniversalDebugUnitTest/TEST-org.thunderdog.challegram.ApiCredentialsTest.xml").getroot()
+          assert int(suite.get("tests")) >= 5 and all(suite.get(k) == "0" for k in ("skipped", "errors", "failures"))
+          print(suite.get("tests"), "credential regression tests passed")
+          PY
       - name: Verify debug APK
         run: bash scripts/check-debug-apk.sh
       - name: Save verified debug APK
@@ -39,3 +47,20 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+  android15:
+    needs: debug
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: foundation-debug
+      - name: Offline startup on Android 15 with ARM translation
+        run: bash scripts/emulator-smoke.sh

@@ -49,6 +49,8 @@ import com.google.firebase.FirebaseOptions;
 import org.drinkless.tdlib.Client;
 import org.drinkless.tdlib.TdApi;
 import org.drinkmore.Tracer;
+import org.thunderdog.challegram.ApiCredentials;
+import org.thunderdog.challegram.ApiSession;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.R;
@@ -311,18 +313,32 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       });
     }
 
-    public void init () {
-      if (initializationTime != 0)
+    public synchronized void init () {
+      if (initializationTime != 0 || !running) return;
+      ApiCredentials credentials = ApiSession.credentials();
+      if (credentials == null) {
+        ApiSession.whenReady(this::init);
         return;
+      }
+      tdlib.parameters.apiId = credentials.id;
+      tdlib.parameters.apiHash = credentials.hash;
       initializationTime = SystemClock.uptimeMillis();
       long time = SystemClock.uptimeMillis();
       StackTraceElement[] stackTrace = new RuntimeException().getStackTrace();
       final CancellationSignal openTimeoutSignal = new CancellationSignal();
       client.send(tdlib.parameters, result -> {
+        if (BuildConfig.DEBUG && result instanceof TdApi.Ok) {
+          android.util.Log.i("TgxStartup", "TDLib parameters accepted");
+        }
         long elapsed = SystemClock.uptimeMillis() - time;
         TDLib.Tag.td_init("SetTdlibParameters response in %dms, accountId:%d, ok:%b", elapsed, tdlib.accountId, result.getConstructor() == TdApi.Ok.CONSTRUCTOR);
         if (result.getConstructor() == TdApi.Error.CONSTRUCTOR) {
-          Tracer.onTdlibFatalError(tdlib, TdApi.SetTdlibParameters.class, (TdApi.Error) result, stackTrace);
+          TdApi.Error error = (TdApi.Error) result;
+          if (ApiCredentials.rejected(error.code, error.message)) {
+            ApiSession.reject(credentials, this::sendClose);
+          } else {
+            Tracer.onTdlibFatalError(tdlib, TdApi.SetTdlibParameters.class, error, stackTrace);
+          }
         }
         openTimeoutSignal.cancel();
         tdlib.setIsOptimizing(false);
@@ -512,33 +528,12 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     this.hasUnprocessedPushes = account.hasUnprocessedPushes();
     this.isLoggingOut = account.isLoggingOut();
 
-    if (mode == Mode.SERVICE) {
-      this.parameters = new TdApi.SetTdlibParameters(
-        false,
-        null, null, null, // updateParameters
-        false,
-        false,
-        false,
-        false,
-        BuildConfig.TELEGRAM_API_ID,
-        BuildConfig.TELEGRAM_API_HASH,
-        null, null, null, // updateParameters
-        BuildConfig.VERSION_NAME
-      );
-    } else {
-      this.parameters = new TdApi.SetTdlibParameters(
-        false,
-        null, null, null, // updateParameters
-        true,
-        true,
-        true,
-        true,
-        BuildConfig.TELEGRAM_API_ID,
-        BuildConfig.TELEGRAM_API_HASH,
-        null, null, null, // updateParameters
-        BuildConfig.VERSION_NAME
-      );
-    }
+    this.parameters = new TdApi.SetTdlibParameters();
+    parameters.useFileDatabase = mode != Mode.SERVICE;
+    parameters.useChatInfoDatabase = mode != Mode.SERVICE;
+    parameters.useMessageDatabase = mode != Mode.SERVICE;
+    parameters.useSecretChats = mode != Mode.SERVICE;
+    parameters.applicationVersion = BuildConfig.VERSION_NAME;
 
     boolean needMeasure = Log.needMeasureLaunchSpeed();
     long ms = needMeasure ? SystemClock.uptimeMillis() : 0;
@@ -1155,6 +1150,12 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       }
       decrementJobReferenceCount(JOB_ID_SIGN_OUT);
     });
+  }
+
+  public void reopenWithNewApiCredentials () {
+    synchronized (clientLock) {
+      if (client != null && !instancePaused) client.sendClose();
+    }
   }
 
   public void destroy () {

@@ -1128,6 +1128,7 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
     boolean lockBefore = isPasscodeShowing;
     UI.setContext(this);
     setActivityState(UI.State.RESUMED);
+    ApiSession.checkRestoredActivity(this);
     Passcode.instance().checkAutoLock();
     checkPasscode(false);
     if (isPasscodeShowing && lockBefore && passcodeController != null) {

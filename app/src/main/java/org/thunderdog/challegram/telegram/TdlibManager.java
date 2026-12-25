@@ -100,6 +100,7 @@ public class TdlibManager implements Iterable<TdlibAccount>, UI.StateListener {
   public static final int SYNC_CAUSE_DELETED_MESSAGES = 3;
 
   public static boolean makeSync (Context context, int accountId, int cause, long causePushId, boolean sync, long timeout) {
+    if (org.thunderdog.challegram.ApiSession.credentials() == null) return false;
     final long ms = SystemClock.uptimeMillis();
     AppContext.init(context);
     final long taskId = causePushId == 0 ? Settings.instance().newPushId() : causePushId;
@@ -158,6 +159,7 @@ public class TdlibManager implements Iterable<TdlibAccount>, UI.StateListener {
   }
 
   private static void performSyncTask (Context context, int accountId, String tag, @NonNull NotificationTask task, @Nullable Filter<TdlibAccount> filter) {
+    if (org.thunderdog.challegram.ApiSession.credentials() == null) return;
     long startTimeMs = SystemClock.uptimeMillis();
     AppContext.init(context);
     TdlibManager manager = TdlibManager.instanceForAccountId(accountId);

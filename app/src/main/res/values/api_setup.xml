@@ -1,0 +1,12 @@
+<resources>
+  <string name="api_title">Настройка Telegram API</string>
+  <string name="api_help">Получите свой API ID и API Hash в разделе API development tools на https://my.telegram.org/apps. Это не номер телефона и не код входа. Данные будут зашифрованы на этом устройстве.</string>
+  <string name="api_id_hint">API ID</string>
+  <string name="api_hash_hint">API Hash</string>
+  <string name="api_continue">Сохранить и продолжить</string>
+  <string name="api_invalid">Укажите положительный числовой API ID и API Hash из 32 символов 0–9 и a–f.</string>
+  <string name="api_rejected">Telegram отклонил данные приложения. Проверьте API ID и API Hash и введите их заново.</string>
+  <string name="api_storage_error">Защищённое хранилище недоступно. Разблокируйте устройство и повторите попытку. При сохранении прежняя запись будет заменена.</string>
+  <string name="api_saving">Сохранение…</string>
+  <string name="api_offline">Нет подключения. Подключитесь к интернету и повторите попытку.</string>
+</resources>

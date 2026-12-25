@@ -22,10 +22,5 @@ app.name=Unofficial Telegram
 ## Link to the app's website. If unavailable, link to the market page could be used.
 app.download_url=https://github.com/umar3767/telegram-client/releases
 
-## Obtain credentials to access Telegram API:
-# https://core.telegram.org/api/obtaining_api_id
-telegram.api_id=0
-telegram.api_hash=UNCONFIGURED
-
 ## Extension module to apply. One of: none, hms
 tgx.extension=none

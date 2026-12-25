@@ -60,10 +60,17 @@ class BaseApplication : TgxApplication(), Configuration.Provider {
 
     AppContext.init(applicationContext)
 
+    ApiSession.load(applicationContext) {
+      AppContext.start()
+      configurePush()
+    }
+  }
+
+  private fun configurePush() {
     if (!BuildConfig.EXPERIMENTAL) {
       val deviceTokenRetriever = DeviceTokenRetrieverInstance.get()
       TelegramXExtension.configure(this, deviceTokenRetriever)
-      if (deviceTokenRetriever !is FirebaseDeviceTokenRetriever) {
+      if (deviceTokenRetriever !is FirebaseDeviceTokenRetriever && com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
         FirebaseMessaging.getInstance().isAutoInitEnabled = false
       }
     }
