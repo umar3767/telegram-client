@@ -21,7 +21,7 @@ if [[ ! -f "$ANDROID_AVD_HOME/foundation35.ini" ]]; then
 fi
 emulator -list-avds | grep -Fx foundation35
 adb start-server
-emulator -avd foundation35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -cores 2 -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator -avd foundation35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu off -feature -Vulkan -cores 2 -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..120}; do
