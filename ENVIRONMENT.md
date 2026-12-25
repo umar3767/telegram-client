@@ -10,6 +10,6 @@ Run the milestone check from the root:
 ./gradlew --max-workers=3 --continue :app:assembleLatestUniversalDebug :app:lintLatestUniversalDebug :app:testLatestUniversalDebugUnitTest
 ```
 
-Keep raw diagnostics outside Git. Use targeted tasks for incremental work. GitHub Actions runs manually or on main and foundation-hotfix pushes except docs and skills alone. It uses preinstalled Android tools and licenses on Ubuntu, with Gradle caching. No publication or signing job.
+Keep raw diagnostics outside Git. Use targeted tasks for incremental work. GitHub Actions runs manually or on main pushes except docs and skills alone. It uses preinstalled Android tools and licenses on Ubuntu, with Gradle caching. No publication or signing job.
 
 New local.properties files set app.disable_signing=true to select the experimental debug configuration. The TDLib LFS fallback uses Python 3.11+ and curl to verify public GitHub media against the pinned SHA-256 values. Obtain individual Telegram application credentials at https://my.telegram.org/apps and enter them on the first-run screen. BuildConfig and local.properties are no longer sources of Telegram API credentials. Do not log, upload or commit them. Use your own Firebase configuration for push and review branding, GPL distribution obligations and https://core.telegram.org/api/terms before release.

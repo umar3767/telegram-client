@@ -35,3 +35,12 @@
 - Android 7.0+ (API 24), ARM64 or ARMv7. Installation and runtime on a physical phone remain unverified. This prerelease uses placeholder Telegram API settings and no owner Firebase configuration. It is intended for installation checks only.
 
 DESIGN & MOTION, PRIVACY and FINAL AUDIT have not started.
+
+## FOUNDATION HOTFIX — verified Android 15 launch
+
+- The original API ID was zero. Pinned TDLib rejects nonpositive IDs with 400 in tdlib/source/td/td/telegram/Td.cpp. The first-run gate now validates both fields before sending SetTdlibParameters. Removed build-time API values and added Android Keystore AES-GCM storage in noBackupFilesDir. API rejection opens setup again. Network and unrelated errors do not erase credentials.
+- Build commit b544568c4711f8a95d6531eb1ea7910c600dcedb on foundation-hotfix. [CI build job](https://github.com/umar3767/telegram-client/actions/runs/51808584246/job/160168082971) passed with 5 JVM tests, no new lint issues (17 baseline warnings), v2 signature and 16 KiB APK alignment. All 11 ARM64 libraries have 16 KiB ELF load alignment. Gitlinks and TDLib validation retained.
+- The first combined run failed during emulator setup after the build succeeded. Shared the AVD location across tools and disabled host GPU acceleration after emulator crashes. The [final CI verification](https://github.com/umar3767/telegram-client/actions/runs/51815142859) checked that the application source was unchanged, verified the successful build job and artifact digest, then exercised that same APK. No second APK build.
+- Android 15 API 35 x86_64 emulator with ARM64 translation passed missing and malformed credential checks, TDLib acceptance of synthetic local parameters offline without optional permissions or Firebase credentials, MainActivity launch, Keystore cold restart and authenticated ciphertext damage recovery. No login attempted. HyperOS, physical ARM devices, server-side acceptance, push delivery and online network recovery remain unverified.
+- [Published prerelease](https://github.com/umar3767/telegram-client/releases/tag/foundation-hotfix-1817) via [publication job](https://github.com/umar3767/telegram-client/actions/runs/51815578834). Downloaded the public APK and verified SHA-256 18c3d3e3f6c18113dcc94ccc31a2a002d136f328584bb53338ea523cc2e5329c. Different debug signing certificates prevent in-place upgrade from foundation-1817. The temporary verification and publication workflows were retired. The standard workflow keeps the Android 15 job.
+- No DESIGN & MOTION work performed.
