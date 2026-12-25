@@ -1,2 +1,15 @@
-# Codex environment
-Use the repository setup command: bash scripts/setup.sh. After FOUNDATION, update it with upstream-required pinned JDK, SDK, NDK, Rust and other dependencies; follow upstream README (https://github.com/TGX-Android/Telegram-X/blob/main/README.md). Configure network access for setup where allowed. Cache Gradle and relevant native build dependencies using supported cloud/CI caching; no full build or E2E in setup. Do not cache credentials or session databases. Keep API/signing secrets outside git. Verify actual tool versions and build task names; upstream documents assembleLatestDebug. Avoid repeated full logs; save diagnostics locally and inspect relevant failure lines. Do not suppress errors. If cloud caching or networking is unavailable, report limitation and use CI. Do not claim savings without measurement.
+# FOUNDATION environment
+
+Use the existing checkout. Run `bash scripts/setup.sh` at the repository root to prepare dependencies without building. On Codex Linux use `source scripts/cloud-env.sh` in each build shell. The bootstrap installs verified Temurin 25.0.2+10 and Android CLI 15859902 into /workspace/tools. Gradle uses /workspace/tools/gradle and upstream configuration and build caching. Keep local properties, Android user files, signing material and sessions out of shared caches.
+
+Other Linux hosts need JDK 25, Git LFS, make, Perl, unzip and Android command-line tools on PATH with ANDROID_HOME set. Review and accept required SDK licenses locally before unattended setup. scripts/install-android.sh reads both NDK versions, platforms, build tools and CMake from version.properties. No standalone Rust installation is specified by this revision. Use the pinned wrapper.
+
+Run the milestone check from the root:
+
+```sh
+./gradlew --max-workers=3 --continue :app:assembleLatestUniversalDebug :app:lintLatestUniversalDebug :app:testLatestUniversalDebugUnitTest
+```
+
+Keep raw diagnostics outside Git. Use targeted tasks for incremental work. GitHub Actions runs manually or on main pushes except docs and skills alone. It uses preinstalled Android tools and licenses on Ubuntu, with Gradle caching. No publication or signing job.
+
+New local.properties files set app.disable_signing=true to select the experimental debug configuration. The TDLib LFS fallback uses Python 3.11+ and curl to verify public GitHub media against the pinned SHA-256 values. Set telegram.api_id and telegram.api_hash from https://core.telegram.org/api/obtaining_api_id in ignored local.properties for actual Telegram access. Do not distribute with sample credentials. Use your own Firebase configuration for push and review branding, GPL distribution obligations and https://core.telegram.org/api/terms before release.

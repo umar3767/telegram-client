@@ -1,0 +1,41 @@
+name: Android Foundation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, foundation-ci]
+    paths-ignore: ['**/*.md', '.agents/**']
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '25.0.2+10'
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
+        with:
+          validate-wrappers: true
+      - name: Prepare pinned dependencies
+        run: bash scripts/setup.sh
+      - name: Debug build, lint and unit tests
+        run: ./gradlew --max-workers=3 --continue :app:assembleLatestUniversalDebug :app:lintLatestUniversalDebug :app:testLatestUniversalDebugUnitTest
+      - name: Verify debug APK
+        run: bash scripts/check-debug-apk.sh
+      - name: Save verified debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: foundation-debug
+          path: app/build/outputs/apk/latestUniversal/debug/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

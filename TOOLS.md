@@ -6,4 +6,4 @@ Ponytail: https://github.com/DietrichGebert/ponytail; principles already include
 Android performance: use official AndroidX Macrobenchmark, JankStats and baseline profiles only if compatible with upstream. Measure before adding dependencies.
 CI: official Gradle actions/setup-gradle with cache, pinned action SHAs; avoid duplicate dependency caching. Use GitHub Actions for full milestone builds, targeted tests for small changes.
 No shadcn, Magic UI, A2UI, unrelated AI toolkits or global npm installs in routine setup.
-Status: sources identified, not installed in cloud. Record exact revisions and smoke-test results in PROGRESS.md after installation.
+Installed as Markdown only inside .agents/skills: ponytail-review and ponytail-debt at c01848810e995f356b91dfcf5d1d24fa8c5dda67. RTK OSS 1.4.0 is available in the cloud after sourcing scripts/cloud-env.sh. No installers, global hooks or duplicated base skill. See PROGRESS.md.
