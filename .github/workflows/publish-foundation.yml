@@ -28,4 +28,4 @@ jobs:
 
           SHA-256 `32db457f3bbb4363caa3dbc149484d450c70f076e48b5a48b01d37c46eb462b6`
           NOTES
-          gh release create foundation-1817 'Unofficial-Telegram-0.29.3.1817-debug.apk' --target 45e6d8e0447c038a49cb4c7f671bae40f11ed78b --prerelease --title 'FOUNDATION · Android debug 1817' --notes-file notes.md
+          gh release create foundation-1817 'Unofficial-Telegram-0.29.3.1817-debug.apk' --verify-tag --prerelease --title 'FOUNDATION · Android debug 1817' --notes-file notes.md
