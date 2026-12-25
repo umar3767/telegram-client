@@ -2,8 +2,8 @@ name: Android Foundation
 on:
   workflow_dispatch:
   push:
-    branches: [main, foundation-ci]
-    paths-ignore: ['**/*.md', '.agents/**']
+    branches: [main]
+    paths-ignore: ['**/*.md', '.agents/**', '.github/workflows/publish-foundation.yml']
 permissions:
   contents: read
 concurrency:
