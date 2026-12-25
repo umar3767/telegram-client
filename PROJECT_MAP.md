@@ -1,0 +1,2 @@
+# Project map
+Bootstrap only; upstream source not imported yet. FOUNDATION must pin a verified Telegram X revision, import source/submodules preserving license, inspect actual modules and replace this placeholder with concise exact paths for UI, themes, motion, TDLib, notifications, account management, tests and build configuration. Do not invent paths.
