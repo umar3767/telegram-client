@@ -21,7 +21,7 @@ if [[ ! -f "$ANDROID_AVD_HOME/foundation35.ini" ]]; then
 fi
 emulator -list-avds | grep -Fx foundation35
 adb start-server
-emulator -avd foundation35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator -avd foundation35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -cores 2 -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..120}; do
@@ -37,7 +37,8 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 python3 -u scripts/startup-smoke.py || {
-  adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -3 || true
-  adb logcat -d -b crash | grep -E 'FATAL EXCEPTION|Caused by:|Exception:|Error:|at org.thunderdog' | tail -25 || true
+  timeout 8 adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -3 || true
+  tail -15 "$RUNNER_TEMP/emulator.log"
+  timeout 8 adb logcat -d -b crash | grep -E 'FATAL EXCEPTION|Caused by:|Exception:|Error:|at org.thunderdog' | tail -25 || true
   exit 1
 }

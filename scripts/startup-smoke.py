@@ -47,6 +47,7 @@ def tap(node):
 
 def launch():
     shell('am', 'force-stop', PACKAGE)
+    time.sleep(2)
     adb('logcat', '-c')
     shell('am', 'start', '-W', '-n', ENTRY)
 
