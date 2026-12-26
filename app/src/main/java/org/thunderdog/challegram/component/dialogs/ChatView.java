@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.component.dialogs;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -129,7 +131,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
   }
 
   public static int getAvatarLeft (int chatListMode) {
-    return Screen.dp(/*inMultiLineMode ? 6f : */7f);
+    return Screen.dp(InterfaceStyle.GUTTER);
   }
 
   public static int getAvatarRadius (int chatListMode) {
@@ -145,7 +147,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
   }
 
   public static int getLeftPadding (int chatListMode) {
-    return chatListMode != Settings.CHAT_MODE_2LINE ? getAvatarLeft(chatListMode) + getAvatarSize(chatListMode) + Screen.dp(11f) : getViewHeight(chatListMode);
+    return getAvatarLeft(chatListMode) + getAvatarSize(chatListMode) + Screen.dp(InterfaceStyle.GAP);
   }
 
   public static int getRightPadding () {
@@ -233,12 +235,12 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
   public static float getAvatarSizeDp (int chatListMode) {
     switch (chatListMode) {
       case Settings.CHAT_MODE_3LINE_BIG:
-        return 60f;
+        return 54f;
       case Settings.CHAT_MODE_3LINE:
-        return 58f;
+        return 50f;
       case Settings.CHAT_MODE_2LINE:
       default:
-        return 52f;
+        return 48f;
     }
   }
 
@@ -247,14 +249,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
   }
 
   private static int getAvatarTop (int chatListMode) {
-    switch (chatListMode) {
-      case Settings.CHAT_MODE_3LINE_BIG:
-        return Screen.dp(11f);
-      case Settings.CHAT_MODE_3LINE:
-      case Settings.CHAT_MODE_2LINE:
-      default:
-        return Screen.dp(10f);
-    }
+    return (getViewHeight(chatListMode) - getAvatarSize(chatListMode)) / 2;
   }
 
   private static int getTimePadding () {
@@ -577,7 +572,14 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
       c.drawColor(ColorUtils.alphaColor(.8f, Theme.fillingColor()));
     }
 
+    Counter counter = chat.getCounter();
+    boolean highlightTime = counter.getVisibilityTarget();
+    int previousColor = timePaint.getColor();
+    if (highlightTime) {
+      timePaint.setColor(counter.getColor(counter.getMuteFactor(), ColorId.chatListAction, ColorId.textLight, ColorId.badgeFailed));
+    }
     c.drawText(chat.getTime(), (rtl ? viewWidth - chat.getTimeLeft() - chat.getTimeWidth() : chat.getTimeLeft()), getTitleTop(chatListMode), timePaint);
+    if (highlightTime) timePaint.setColor(previousColor);
 
     Text title = chat.getTitle();
     if (title != null) {
@@ -645,7 +647,6 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
       }
     }
 
-    Counter counter = chat.getCounter();
     float counterRight = viewWidth - getRightPadding();
     float counterRadius = getCounterRadius();
     float counterCenterY = getCounterTop(chatListMode);

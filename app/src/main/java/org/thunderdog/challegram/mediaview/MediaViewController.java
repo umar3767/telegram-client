@@ -938,6 +938,7 @@ public class MediaViewController extends ViewController<MediaViewController.Args
     if (revealAnimationType == ANIMATION_TYPE_REVEAL) {
       mediaView.setPendingOpenAnimator(revealAnimator);
     } else {
+      if (Settings.instance().needReduceMotion()) revealAnimator.setDuration(0);
       revealAnimator.animateTo(1f);
     }
   }
@@ -1051,6 +1052,7 @@ public class MediaViewController extends ViewController<MediaViewController.Args
     } else if (revealAnimationType != ANIMATION_TYPE_PIP_CLOSE) {
       revealAnimator.setStartDelay(100);
     }
+    if (Settings.instance().needReduceMotion()) revealAnimator.setDuration(0);
     revealAnimator.animateTo(0f);
 
     return true;

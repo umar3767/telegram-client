@@ -198,7 +198,7 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
     setGravity(Lang.gravity() | Gravity.TOP);
     setTypeface(Fonts.getRobotoRegular());
     setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
-    final int verticalPadding = Screen.dp(12f);
+    final int verticalPadding = Screen.dp(14f);
     if (Lang.rtl()) {
       setPadding(Screen.dp(55f), verticalPadding, Screen.dp(60f), verticalPadding);
     } else {
@@ -1363,6 +1363,16 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
 
   @Override
   protected void onDraw (Canvas c) {
+    // Anchor the writing surface to the viewport as the text scrolls inside it.
+    if (getId() == R.id.msg_input) {
+      float inset = Screen.dp(5f);
+      float action = Screen.dp(49f);
+      float radius = Screen.dp(19f);
+      android.graphics.RectF field = Paints.getRectF();
+      field.set(getScrollX() + (Lang.rtl() ? action : inset), getScrollY() + inset,
+        getScrollX() + getWidth() - (Lang.rtl() ? inset : action), getScrollY() + getHeight() - inset);
+      c.drawRoundRect(field, radius, radius, Paints.fillingPaint(Theme.getColor(ColorId.background)));
+    }
     final int x = getPaddingLeft() + Screen.dp(placeholderIcon != null ? 20 : 0);
     final float alpha = showPlaceholder.getFloatValue();
     final int offset = (int) (hasSubPlaceholder.getFloatValue() * (getTextSize() / 18 * 8));

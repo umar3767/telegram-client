@@ -174,6 +174,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
   @Override
   public void onCleanAfterHide () {
     super.onCleanAfterHide();
+    stopSchedule();
     if (surfaceView != null) {
       surfaceView.setVisibility(View.GONE);
       hidden = true;
@@ -1052,6 +1053,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
       @Override
       protected void onDraw (Canvas c) {
         super.onDraw(c);
+        progressComponent.forceColor(getCurrentTextColor());
         progressComponent.draw(c);
       }
     };
@@ -1067,9 +1069,9 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     button.setOnClickListener(this);
     button.setOnLongClickListener(this);
     button.setLayoutParams(params);
-    button.setTextColor(Theme.getColor(ColorId.textNeutral));
-    addThemeTextColorListener(button, ColorId.textNeutral);
-    RippleSupport.setSimpleWhiteBackground(button);
+    button.setTextColor(Theme.getColor(ColorId.promoContent));
+    addThemeTextColorListener(button, ColorId.promoContent);
+    RippleSupport.setSimpleWhiteBackground(button, ColorId.promo, 16f, this);
     textWrap.addView(button);
 
     progressAnimator = new BoolAnimator(0, new FactorAnimator.Target() {
@@ -1288,15 +1290,18 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     // UI.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
   }
 
-  private static final long UPDATE_SCHEDULE_DELAY = 17l;
   private boolean scheduled;
   private CancellableRunnable scheduledStop;
 
   private void startSchedule () {
     cancelStopScheduleDelayed();
+    if (surfaceView == null || Settings.instance().needReduceMotion() ||
+        (Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled())) {
+      return;
+    }
     if (!scheduled) {
       scheduled = true;
-      UI.post(this, UPDATE_SCHEDULE_DELAY);
+      surfaceView.postOnAnimation(this);
     }
   }
 
@@ -1308,6 +1313,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
   }
 
   private void stopScheduleDelayed () {
+    if (!scheduled) return;
     cancelStopScheduleDelayed();
     scheduledStop = new CancellableRunnable() {
       @Override
@@ -1316,24 +1322,15 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
       }
     };
     scheduledStop.removeOnCancel(UI.getAppHandler());
-    long delay;
-    switch (lastPosition) {
-      case 0: delay = 0; break;
-      case 1: delay = 3000; break;
-      case 2: delay = 4000; break;
-      case 4: delay = 4000; break;
-      case 5: delay = 1000; break;
-      case 6: delay = 6000; break;
-      default: delay = 6000; break;
-    }
-    UI.post(scheduledStop, delay + 8000);
+    // Let the scene settle briefly, then stop submitting frames until the next gesture.
+    UI.post(scheduledStop, 900L);
   }
 
   private void stopSchedule () {
     cancelStopScheduleDelayed();
     if (scheduled) {
       scheduled = false;
-      UI.removePendingRunnable(this);
+      surfaceView.removeCallbacks(this);
     }
   }
 
@@ -1341,7 +1338,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
   public void run () {
     requestRender();
     if (scheduled) {
-      UI.post(this, UPDATE_SCHEDULE_DELAY);
+      surfaceView.postOnAnimation(this);
     }
   }
 
@@ -1411,7 +1408,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
 
   private String getTitle (int pos) {
     if (titles[pos] == null) {
-      return (titles[pos] = getString(getTitleString(pos, false)));
+      return (titles[pos] = pos == 0 ? UI.getResources().getString(R.string.orvio_brand) : getString(getTitleString(pos, false)));
     }
     return titles[pos];
   }
@@ -1473,24 +1470,24 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
       titleWidths = new float[6];
 
       titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-      titlePaint.setTextSize(Screen.dp(24f));
+      titlePaint.setTextSize(Screen.dp(27f));
       titlePaint.setTypeface(Fonts.getRobotoMedium());
       titlePaint.setColor(Theme.textAccentColor());
 
       textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
       textPaint.setTextSize(Screen.dp(16f));
       textPaint.setTypeface(Fonts.getRobotoRegular());
-      textPaint.setColor(Theme.textAccentColor());
+      textPaint.setColor(Theme.textDecentColor());
 
       paddingLeft = Screen.dp(16f);
       offsetTop = Screen.dp(42f);
 
-      titleY = Screen.dp(22f);
+      titleY = Screen.dp(25f);
     }
 
     public void initWithController (IntroController c) {
       c.getThemeListeners().addThemeListener(titlePaint, ColorId.text, ThemeListenerEntry.MODE_PAINT_COLOR);
-      c.getThemeListeners().addThemeListener(textPaint, ColorId.text, ThemeListenerEntry.MODE_PAINT_COLOR);
+      c.getThemeListeners().addThemeListener(textPaint, ColorId.textLight, ThemeListenerEntry.MODE_PAINT_COLOR);
     }
 
     public void setUseCenter (boolean useCenter) {
@@ -1661,7 +1658,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
       }
 
 
-      int spacing = Screen.dp(4f);
+      int spacing = Screen.dp(9f);
       int radius = Screen.dp(2.5f);
 
       int totalWidth = radius * 2 * 6 + spacing * 5;
@@ -1719,7 +1716,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     float actualOffset = calculateActualOffset(position);
     textLayout.setFactor(positionOffset, actualOffset);
     N.setScrollOffset(actualOffset);
-    requestRender(); // TODO limit render
+    if (!scheduled) requestRender();
   }
 
   private float calculateActualOffset (int position) {
@@ -1802,7 +1799,15 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     synchronized (icons) {
       bitmap = icons.get(iconRes);
       if (bitmap == null || bitmap.isRecycled()) {
-        bitmap = BitmapFactory.decodeResource(UI.getResources(), iconRes);
+        if (iconRes == R.drawable.orvio_symbol) {
+          int size = Screen.dp(220f);
+          bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+          android.graphics.drawable.Drawable symbol = UI.getResources().getDrawable(iconRes, null);
+          symbol.setBounds(0, 0, size, size);
+          symbol.draw(new Canvas(bitmap));
+        } else {
+          bitmap = BitmapFactory.decodeResource(UI.getResources(), iconRes);
+        }
         icons.put(iconRes, bitmap);
       }
     }
@@ -1906,7 +1911,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     int size = Screen.dp(220f);
     bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(bitmap);
-    c.drawCircle(bitmap.getWidth() / 2, bitmap.getHeight() / 2, bitmap.getWidth() / 2, Paints.fillingPaint(0xff35a6de));
+    c.drawCircle(bitmap.getWidth() / 2, bitmap.getHeight() / 2, bitmap.getWidth() / 2, Paints.fillingPaint(0xff103e40));
     U.recycle(c);
     synchronized (icons) {
       iconsSpecial.put(0, bitmap);
@@ -1956,7 +1961,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
 
     N.setTelegramTextures(
       loadTexture(gl, getSphereBitmap()),
-      loadTexture(gl, R.drawable.intro_tg_plane)
+      loadTexture(gl, R.drawable.orvio_symbol)
     );
 
     N.setPowerfulTextures(

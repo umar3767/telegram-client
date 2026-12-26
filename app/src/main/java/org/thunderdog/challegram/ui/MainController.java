@@ -130,7 +130,6 @@ import org.thunderdog.challegram.util.text.TextColorSet;
 import org.thunderdog.challegram.widget.BubbleLayout;
 import org.thunderdog.challegram.widget.FillingSpace;
 import org.thunderdog.challegram.widget.PopupLayout;
-import org.thunderdog.challegram.widget.ShadowView;
 import org.thunderdog.challegram.widget.SnackBar;
 import org.thunderdog.challegram.widget.ViewPager;
 
@@ -536,7 +535,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
       if (filter == FILTER_NONE && !menuNeedArchive) {
         item = getDefaultMainItem();
       } else {
-        CharSequence sectionName = getMenuSectionName(pagerItemId, pagerItemPosition, /* hasFolders */ false, ChatFolderStyle.LABEL_ONLY, /* upperCase */ true);
+        CharSequence sectionName = getMenuSectionName(pagerItemId, pagerItemPosition, /* hasFolders */ false, ChatFolderStyle.LABEL_ONLY, /* upperCase */ false);
         item = new ViewPagerTopView.Item(sectionName);
       }
     }
@@ -1803,8 +1802,8 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
       throw new UnsupportedOperationException();
     }
     return new CharSequence[] {
-      getMenuSectionName(MAIN_PAGER_ITEM_ID, /* pagerItemPosition */ 0, /* hasFolders */ false, ChatFolderStyle.LABEL_ONLY, /* upperCase */ true),
-      Lang.uppercase(Lang.getString(R.string.Calls))/*, UI.getString(R.string.Contacts).toUpperCase()*/
+      getMenuSectionName(MAIN_PAGER_ITEM_ID, /* pagerItemPosition */ 0, /* hasFolders */ false, ChatFolderStyle.LABEL_ONLY, /* upperCase */ false),
+      Lang.getString(R.string.Calls)/*, UI.getString(R.string.Contacts).toUpperCase()*/
     };
   }
 
@@ -1814,7 +1813,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
 
   private ViewPagerTopView.Item getDefaultMainItem () {
     if (defaultMainItem == null) {
-      CharSequence mainItem = getMenuSectionName(MAIN_PAGER_ITEM_ID, 0, false, ChatFolderStyle.LABEL_ONLY,  /* upperCase */ true);
+      CharSequence mainItem = getMenuSectionName(MAIN_PAGER_ITEM_ID, 0, false, ChatFolderStyle.LABEL_ONLY,  /* upperCase */ false);
       UnreadCounterColorSet unreadCounterColorSet = UnreadCounterColorSet.create(this);
       Counter unreadCounter = new Counter.Builder()
         .textSize(12f)
@@ -1852,7 +1851,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
           }
         }
       };
-      defaultMainItem = new ViewPagerTopView.Item(mainItem, unreadCounter);
+      defaultMainItem = new ViewPagerTopView.Item(mainItem, R.drawable.baseline_chat_bubble_24, unreadCounter);
       tdlib.listeners().addTotalChatCounterListener(defaultCounterListener);
     }
     return defaultMainItem;
@@ -1860,10 +1859,10 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
 
   private List<ViewPagerTopView.Item> getDefaultSectionItems () {
     if (defaultSectionItems == null) {
-      String callsItem = Lang.uppercase(Lang.getString(R.string.Calls));
+      String callsItem = Lang.getString(R.string.Calls);
       defaultSectionItems = Arrays.asList(
         getDefaultMainItem(),
-        new ViewPagerTopView.Item(callsItem)
+        new ViewPagerTopView.Item(callsItem, R.drawable.baseline_call_24, null)
       );
     }
     return defaultSectionItems;
@@ -2800,19 +2799,18 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
             parent.removeView(headerCellView);
           }
         }
-        int shadowHeight = Screen.dp(3f);
-        ShadowView shadowView = new ShadowView(context);
-        shadowView.setVerticalShadow(new int[]{0x00000000, 0x40000000}, null, shadowHeight);
-        shadowView.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, shadowHeight));
-        Views.setTopMargin(headerCellView, shadowHeight - Screen.dp(1f));
+        View divider = new View(context);
+        ViewSupport.setThemedBackground(divider, ColorId.separator, this);
+        divider.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        Views.setTopMargin(headerCellView, 1);
 
         ViewSupport.setThemedBackground(headerCellView, ColorId.headerLightBackground, this);
-        headerCell.getTopView().setSelectionColorId(ColorId.headerLightText, .9f);
-        headerCell.getTopView().setTextFromToColorId(ColorId.headerLightText, ColorId.headerLightText, PropertyId.SUBTITLE_ALPHA);
+        headerCell.getTopView().setSelectionColorId(ColorId.iconActive, 1f);
+        headerCell.getTopView().setTextFromToColorId(ColorId.headerLightText, ColorId.iconActive, PropertyId.SUBTITLE_ALPHA);
 
         int headerHeight = getHeaderHeight();
         bottomBar = new FrameLayoutFix(context);
-        bottomBar.addView(shadowView);
+        bottomBar.addView(divider);
         bottomBar.addView(headerCellView);
         pagerWrap.addView(bottomBar, FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, headerHeight + Views.getTopMargin(headerCellView), Gravity.BOTTOM));
 

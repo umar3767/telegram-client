@@ -17,7 +17,7 @@ keystore.file=
 app.id=dev.umar.tgclient
 
 ## Project name
-app.name=Unofficial Telegram
+app.name=Orvio
 
 ## Link to the app's website. If unavailable, link to the market page could be used.
 app.download_url=https://github.com/umar3767/telegram-client/releases

@@ -1078,7 +1078,19 @@ public class ViewPagerTopView extends FrameLayoutFix implements RtlCheckListener
       int selectionTop = this.drawSelectionAtTop ? 0 : viewHeight - selectionHeight;
       int selectionBottom = selectionTop + selectionHeight;
 
-      c.drawRect(selectionLeft, selectionTop, selectionRight, selectionBottom, Paints.fillingPaint(disabledFactor == 0f ? selectionColor : ColorUtils.fromToArgb(selectionColor, textFromColor, disabledFactor)));
+      int accent = disabledFactor == 0f ? selectionColor : ColorUtils.fromToArgb(selectionColor, textFromColor, disabledFactor);
+      if (selectionRight > selectionLeft && selectionHeight > 0) {
+        float mid = (selectionLeft + selectionRight) * .5f;
+        float half = Math.min(Screen.dp(14f), (selectionRight - selectionLeft) * .32f);
+        android.graphics.RectF pill = Paints.getRectF();
+        int inset = Screen.dp(4f);
+        if (selectionRight - selectionLeft > 2 * inset && viewHeight > 4 * inset) {
+          pill.set(selectionLeft + inset, 2 * inset, selectionRight - inset, viewHeight - 2 * inset);
+          c.drawRoundRect(pill, Screen.dp(12f), Screen.dp(12f), Paints.fillingPaint(ColorUtils.alphaColor(.12f, accent)));
+        }
+        pill.set(mid - half, selectionTop, mid + half, selectionBottom);
+        c.drawRoundRect(pill, selectionHeight, selectionHeight, Paints.fillingPaint(accent));
+      }
 
       int cx = rtl ? totalWidth : 0;
       int itemIndex = 0;

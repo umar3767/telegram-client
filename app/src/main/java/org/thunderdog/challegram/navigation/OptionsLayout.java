@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -70,8 +72,8 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
     setOrientation(LinearLayout.VERTICAL);
 
     headerView = new CustomTextView(context, parent.tdlib());
-    headerView.setTextSize(18f);
-    headerView.setPadding(Screen.dp(16f), Screen.dp(18f), Screen.dp(16f), Screen.dp(6f));
+    headerView.setTextSize(InterfaceStyle.TITLE);
+    headerView.setPadding(Screen.dp(20f), Screen.dp(20f), Screen.dp(20f), Screen.dp(6f));
     headerView.setTextColorId(ColorId.text);
     headerView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     headerView.setMaxLineCount(1);
@@ -79,7 +81,7 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
     addView(headerView);
 
     textView = new CustomTextView(context, parent.tdlib());
-    textView.setPadding(Screen.dp(16f), Screen.dp(14f), Screen.dp(16f), Screen.dp(6f));
+    textView.setPadding(Screen.dp(20f), Screen.dp(14f), Screen.dp(20f), Screen.dp(6f));
     textView.setTextColorId(ColorId.textLight);
     textView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     addView(textView);
@@ -181,7 +183,7 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
     text.setSingleLine(true);
     text.setEllipsize(TextUtils.TruncateAt.END);
     text.setGravity(Lang.rtl() ? Gravity.RIGHT | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);
-    text.setPadding(Screen.dp(17f), Screen.dp(1f), Screen.dp(17f), 0);
+    text.setPadding(Screen.dp(20f), Screen.dp(1f), Screen.dp(20f), 0);
     text.setCompoundDrawablePadding(Screen.dp(18f));
     if (icon != 0) {
       Drawable drawable = Drawables.get(context.getResources(), icon);
@@ -266,7 +268,7 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
   public static EmojiTextView genSubtitle (Context context) {
     EmojiTextView text = new EmojiTextView(context);
     text.setScrollDisabled(true);
-    text.setMinHeight(Screen.dp(40f));
+    text.setMinHeight(Screen.dp(48f));
     text.setTypeface(Fonts.getRobotoRegular());
     text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
     text.setGravity(Lang.rtl() ? Gravity.RIGHT | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);

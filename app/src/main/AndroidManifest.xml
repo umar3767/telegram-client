@@ -361,8 +361,8 @@
 
     <activity
       android:name=".ApiSetupActivity"
-      android:theme="@android:style/Theme.Material.Light.NoActionBar"
-      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|locale|layoutDirection|uiMode"
+      android:theme="@style/OrvioSetup"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|locale|layoutDirection"
       android:launchMode="standard"
       android:windowSoftInputMode="stateHidden|adjustResize"
       android:exported="true">

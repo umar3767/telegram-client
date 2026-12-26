@@ -40,6 +40,28 @@ def form():
     return nodes if 'api_save' in nodes and nodes['api_save'].get('enabled') == 'true' else None
 
 
+def verify_gate(nodes, density):
+    bottom = 0
+    for key in ('api_id', 'api_hash', 'api_save'):
+        left, top, right, end = map(int, re.findall(r'\d+', nodes[key].get('bounds')))
+        assert top >= bottom and right > left and end - top >= int(48 * density), (key, top, end)
+        bottom = end
+    assert nodes['api_hash'].get('password') == 'true'
+    print('Gate controls ordered, password masked, touch targets >=48dp')
+
+
+def performance():
+    stats = shell('dumpsys', 'gfxinfo', PACKAGE)
+    for line in stats.splitlines():
+        if line.strip().startswith(('Total frames rendered:', 'Janky frames:', '50th percentile:',
+                                    '90th percentile:', '95th percentile:', '99th percentile:')):
+            print('Emulator', line.strip())
+    memory = shell('dumpsys', 'meminfo', PACKAGE)
+    for line in memory.splitlines():
+        if 'TOTAL PSS:' in line:
+            print('Emulator', line.strip())
+
+
 def tap(node):
     x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds')))
     shell('input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
@@ -49,7 +71,10 @@ def launch():
     shell('am', 'force-stop', PACKAGE)
     time.sleep(2)
     adb('logcat', '-c')
-    shell('am', 'start', '-W', '-n', ENTRY)
+    result = shell('am', 'start', '-W', '-n', ENTRY)
+    for line in result.splitlines():
+        if line.startswith(('LaunchState:', 'TotalTime:', 'WaitTime:')):
+            print('am start', line)
 
 
 def accepted():
@@ -76,14 +101,33 @@ shell('svc', 'data', 'disable')
 assert shell('settings', 'get', 'global', 'airplane_mode_on') == '1'
 for permission in ('READ_CONTACTS', 'POST_NOTIFICATIONS', 'READ_PHONE_STATE'):
     assert 'android.permission.' + permission + ': granted=true' not in shell('dumpsys', 'package', PACKAGE)
+density = int(re.findall(r'\d+', shell('wm', 'density'))[-1]) / 160
+width, height = map(int, re.findall(r'\d+', shell('wm', 'size'))[-2:])
+shell('cmd', 'uimode', 'night', 'yes')
+shell('settings', 'put', 'system', 'font_scale', '1.30')
+launch()
+large = wait_for(fields, 'night mode with larger type')
+assert 'api_id' in large and 'api_hash' in large
+shell('input', 'swipe', str(width//2), str(3*height//4), str(width//2), str(height//4), '360')
+assert wait_for(form, 'reachable action with large type')['api_save'].get('clickable') == 'true'
+assert not accepted()
+print('Night setup at 130% font scale, reduced motion, scroll OK')
+shell('am', 'force-stop', PACKAGE)
+shell('cmd', 'uimode', 'night', 'no')
+shell('settings', 'put', 'system', 'font_scale', '1.0')
+shell('settings', 'put', 'global', 'animator_duration_scale', '1')
+shell('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')
 launch()
 nodes = wait_for(form, 'first-run gate')
+verify_gate(nodes, density)
 tap(nodes['api_save'])
 nodes = wait_for(form, 'validation feedback')
 assert nodes['api_error'].get('text')
 assert not accepted()
 print('Missing settings blocked before TDLib')
 tap(nodes['api_id'])
+time.sleep(1)
+print('Keyboard visible:', 'mInputShown=true' in shell('dumpsys', 'input_method'))
 shell('input', 'text', '123456')
 if 'mInputShown=true' in shell('dumpsys', 'input_method'):
     shell('input', 'keyevent', 'KEYCODE_BACK')
@@ -108,6 +152,24 @@ ready()
 ciphertext = subprocess.check_output(['adb', 'exec-out', 'run-as', PACKAGE, 'cat', VAULT])
 assert len(ciphertext) == 67 and b'abcd' * 8 not in ciphertext
 print('Offline startup OK with no optional permissions or Firebase config')
+# Disposable, offline, empty installation. Never capture the secure credential form.
+welcome = fields()
+if 'btn_startMessaging' in welcome:
+    with open('intro.png', 'wb') as image:
+        image.write(subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=20))
+    for start, end in [(4, 1), (1, 4)]:
+        shell('input', 'swipe', str(width*start//5), str(height//2),
+              str(width*end//5), str(height//2), '350')
+        time.sleep(1)
+    assert 'btn_startMessaging' in fields() and shell('pidof', PACKAGE)
+    print('Intro swipes survived both directions')
+elif 'login_phone' in welcome:
+    assert 'login_code' in welcome and 'login_country' in welcome
+    print('Phone form present with country and calling code')
+else:
+    print('No exposed welcome controls. Checked native startup only.')
+assert 'FATAL EXCEPTION' not in adb('logcat', '-b', 'crash', '-d')
+performance()
 launch()
 ready()
 print('Cold restart from Android Keystore OK')

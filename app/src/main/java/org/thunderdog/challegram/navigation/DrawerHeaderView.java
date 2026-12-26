@@ -347,8 +347,8 @@ public class DrawerHeaderView extends View implements Destroyable, GlobalAccount
         return;
       }
       this.trimmedWidth = availWidth;
-      this.trimmedName = new Text.Builder(name, availWidth, Paints.robotoStyleProvider(15), this).singleLine().allBold().build();
-      this.trimmedPhone = new Text.Builder(phone, availWidth, Paints.robotoStyleProvider(13), this).singleLine().allBold().build();
+      this.trimmedName = new Text.Builder(name, availWidth, Paints.robotoStyleProvider(17), this).singleLine().allBold().build();
+      this.trimmedPhone = new Text.Builder(phone, availWidth, Paints.robotoStyleProvider(13), this).singleLine().build();
     }
 
     private static final int FLAG_EQUAL_NUMBERS = 1;

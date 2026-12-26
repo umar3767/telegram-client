@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.component.base;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -870,6 +872,10 @@ public class SettingView extends FrameLayoutFix implements FactorAnimator.Target
     if (icon != null) {
       int x = (int) (rtl ? width - pIconLeft - icon.getMinimumWidth() : pIconLeft) + Screen.dp(24f) / 2 - icon.getMinimumWidth() / 2;
       float y = pIconTop;
+      if (lastIconResource != 0 && icon.getMinimumWidth() <= Screen.dp(24f) && y >= Screen.dp(6f)) {
+        int tint = Theme.getColor(iconColorId != 0 ? iconColorId : ColorId.iconActive);
+        InterfaceStyle.drawIconTile(c, x + icon.getMinimumWidth() / 2f, y + icon.getMinimumHeight() / 2f, ColorUtils.alphaColor(iconAlpha, tint));
+      }
       final boolean needRotateIcon = iconRotated.getFloatValue() > 0;
       if (needRotateIcon) {
         float cx = x + icon.getMinimumWidth() / 2f;

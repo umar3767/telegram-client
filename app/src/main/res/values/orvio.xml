@@ -1,0 +1,47 @@
+<resources>
+  <color name="orvio_ink">#103E40</color>
+  <color name="orvio_canvas">#F5F8F7</color>
+  <color name="orvio_surface">#FFFFFF</color>
+  <color name="orvio_title">#142728</color>
+  <color name="orvio_muted">#506567</color>
+  <color name="orvio_line">#ACBEBB</color>
+  <color name="orvio_accent">#00695F</color>
+  <color name="orvio_on_accent">#FFFFFF</color>
+  <color name="orvio_error">#B22835</color>
+  <bool name="orvio_light">true</bool>
+
+  <style name="OrvioSetupBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/orvio_canvas</item>
+    <item name="android:colorAccent">@color/orvio_accent</item>
+    <item name="android:colorControlActivated">@color/orvio_accent</item>
+    <item name="android:statusBarColor">@color/orvio_canvas</item>
+    <item name="android:navigationBarColor">@color/orvio_ink</item>
+    <item name="android:windowLightStatusBar">@bool/orvio_light</item>
+  </style>
+  <style name="OrvioSetup" parent="OrvioSetupBase"/>
+  <style name="OrvioCaption">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:textColor">@color/orvio_muted</item>
+    <item name="android:lineSpacingExtra">3dp</item>
+  </style>
+  <style name="OrvioLabel" parent="OrvioCaption">
+    <item name="android:layout_marginTop">16dp</item>
+    <item name="android:layout_marginBottom">6dp</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
+    <item name="android:textColor">@color/orvio_title</item>
+  </style>
+  <style name="OrvioInput">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:minHeight">54dp</item>
+    <item name="android:padding">15dp</item>
+    <item name="android:background">@drawable/orvio_field</item>
+    <item name="android:textSize">17sp</item>
+    <item name="android:textColor">@color/orvio_title</item>
+    <item name="android:textColorHint">@color/orvio_muted</item>
+    <item name="android:saveEnabled">false</item>
+    <item name="android:singleLine">true</item>
+  </style>
+</resources>

@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.v;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.util.AttributeSet;
@@ -42,6 +44,12 @@ import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.core.MathUtils;
 
 public class MessagesRecyclerView extends RecyclerView implements FactorAnimator.Target {
+  @Override
+  public void onScrollStateChanged (int state) {
+    super.onScrollStateChanged(state);
+    InterfaceStyle.scrolling(this, state != SCROLL_STATE_IDLE);
+  }
+
   public static final long ITEM_ANIMATOR_DURATION = Config.DEBUG_REACTIONS_ANIMATIONS ? 1400l : 140L;
 
   private MessagesManager manager;

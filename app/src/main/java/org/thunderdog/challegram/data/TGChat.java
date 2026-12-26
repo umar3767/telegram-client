@@ -1200,11 +1200,11 @@ public class TGChat implements TdlibStatusManager.HelperTarget, ContentPreview.R
   private int textIconsPadding;
 
   private static TextStyleProvider getTextStyleProvider (int chatListMode) {
-    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE ? 15 : 16);
+    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE_BIG ? 16 : 15);
   }
 
   private static TextStyleProvider getTitleStyleProvider (int chatListMode) {
-    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE ? 16 : 17);
+    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE_BIG ? 18 : 17);
   }
 
   public @Nullable IntList getTextIconIds () {

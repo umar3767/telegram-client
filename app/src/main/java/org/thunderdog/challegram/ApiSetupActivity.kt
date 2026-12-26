@@ -3,7 +3,11 @@ package org.thunderdog.challegram
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.animation.DecelerateInterpolator
+import org.thunderdog.challegram.tool.InterfaceStyle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -23,14 +27,26 @@ class ApiSetupActivity : Activity() {
       return
     }
     setContentView(R.layout.api_setup)
+    val form = findViewById<View>(R.id.api_form)
+    form.visibility = View.INVISIBLE
+    val dp = resources.displayMetrics.density
+    form.addOnLayoutChangeListener { view, left, _, right, _, _, _, _, _ ->
+      val gutter = maxOf((24 * dp).toInt(), (right - left - (460 * dp).toInt()) / 2)
+      if (view.paddingLeft != gutter) view.setPadding(gutter, view.paddingTop, gutter, view.paddingBottom)
+    }
     val id = findViewById<EditText>(R.id.api_id)
     val hash = findViewById<EditText>(R.id.api_hash)
     val error = findViewById<TextView>(R.id.api_error)
     val save = findViewById<Button>(R.id.api_save)
+    hash.setOnEditorActionListener { _, action, _ ->
+      if (action == EditorInfo.IME_ACTION_DONE && save.isEnabled) save.performClick() else false
+    }
     save.setOnClickListener {
       val pair = ApiCredentials.parse(id.text.toString(), hash.text.toString())
       if (pair == null) {
+        error.visibility = View.VISIBLE
         error.setText(R.string.api_invalid)
+        error.post { error.requestRectangleOnScreen(android.graphics.Rect(0, 0, error.width, error.height)) }
       } else {
         hash.text.clear()
         ApiSession.save(applicationContext, pair)
@@ -42,13 +58,24 @@ class ApiSetupActivity : Activity() {
           openClient()
           return@collect
         }
-        save.isEnabled = state != ApiSession.State.LOADING && state != ApiSession.State.SAVING
+        if (state == ApiSession.State.LOADING) return@collect
+        if (form.visibility != View.VISIBLE) {
+          form.visibility = View.VISIBLE
+          if (android.os.Build.VERSION.SDK_INT >= 26 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            form.alpha = 0f
+            form.translationY = 8 * dp
+            form.animate().alpha(1f).translationY(0f).setDuration(InterfaceStyle.ENTER.toLong())
+              .setInterpolator(DecelerateInterpolator()).start()
+          }
+        }
+        save.isEnabled = state != ApiSession.State.SAVING
+        save.setText(if (save.isEnabled) R.string.api_continue else R.string.api_saving)
         error.text = when (state) {
           ApiSession.State.REJECTED -> getString(R.string.api_rejected)
           ApiSession.State.STORAGE_ERROR -> getString(R.string.api_storage_error)
-          ApiSession.State.SAVING -> getString(R.string.api_saving)
           else -> ""
         }
+        error.visibility = if (error.text.isEmpty()) View.GONE else View.VISIBLE
       }
     }
   }

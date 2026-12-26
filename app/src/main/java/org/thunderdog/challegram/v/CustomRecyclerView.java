@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.v;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
@@ -26,6 +28,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import me.vkryl.android.animator.Animated;
 
 public class CustomRecyclerView extends RecyclerView implements Animated {
+  @Override
+  public void onScrollStateChanged (int state) {
+    super.onScrollStateChanged(state);
+    InterfaceStyle.scrolling(this, state != SCROLL_STATE_IDLE);
+  }
+
   public CustomRecyclerView (Context context) {
     super(context);
   }

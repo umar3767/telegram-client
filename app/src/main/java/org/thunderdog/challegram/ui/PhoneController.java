@@ -62,6 +62,7 @@ import org.thunderdog.challegram.telegram.TdlibManager;
 import org.thunderdog.challegram.theme.ColorId;
 import org.thunderdog.challegram.theme.PorterDuffColorId;
 import org.thunderdog.challegram.theme.Theme;
+import org.thunderdog.challegram.support.ViewSupport;
 import org.thunderdog.challegram.tool.Intents;
 import org.thunderdog.challegram.tool.Keyboard;
 import org.thunderdog.challegram.tool.Screen;
@@ -316,7 +317,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
       enteredPhoneNumber = initialPhoneNumberParts[1];
     }
 
-    int headerHeight = Screen.dp(72f);
+    int headerHeight = Screen.dp(mode == MODE_LOGIN ? 88f : 72f);
 
     ((FrameLayoutFix.LayoutParams) recyclerView.getLayoutParams()).topMargin = headerHeight;
 
@@ -327,8 +328,13 @@ public class PhoneController extends EditBaseController<Void> implements Setting
     recyclerView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
     FrameLayoutFix countryWrap = new FrameLayoutFix(context);
-    countryWrap.setPadding(Screen.dp(16f), Screen.dp(12f), Screen.dp(16f), 0);
-    countryWrap.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, headerHeight, Gravity.TOP));
+    int inset = mode == MODE_LOGIN ? Screen.dp(14f) : 0;
+    countryWrap.setPadding(Screen.dp(16f), Screen.dp(mode == MODE_LOGIN ? 6f : 12f), Screen.dp(16f), 0);
+    countryWrap.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, headerHeight - inset, Gravity.TOP,
+      inset, inset, inset, 0));
+    if (mode == MODE_LOGIN) {
+      ViewSupport.setThemedBackground(countryWrap, ColorId.background, this).setCornerRadius(16f);
+    }
 
     countryView = new MaterialEditTextGroup(context, tdlib);
     countryView.getEditText().setFilters(new InputFilter[] {
@@ -408,7 +414,12 @@ public class PhoneController extends EditBaseController<Void> implements Setting
       protected SettingHolder initCustom (ViewGroup parent) {
         final FrameLayoutFix numberWrap = new FrameLayoutFix(context);
         numberWrap.setPadding(Screen.dp(16f), Screen.dp(6f), Screen.dp(16f), 0);
-        numberWrap.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(76f)));
+        FrameLayoutFix.LayoutParams row = FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(76f));
+        if (mode == MODE_LOGIN) {
+          row.setMargins(inset, Screen.dp(10f), inset, 0);
+          ViewSupport.setThemedBackground(numberWrap, ColorId.background, PhoneController.this).setCornerRadius(16f);
+        }
+        numberWrap.setLayoutParams(row);
 
         FrameLayoutFix.LayoutParams params;
 

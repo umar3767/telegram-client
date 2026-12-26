@@ -4,4 +4,32 @@ name: "Classic"
 time: 1601809505
 @
 parentTheme: 1
-bubbleOutTheme: 7
+replaceShadowsWithSeparators: 1
+shadowDepth: 0
+bubbleCorner: 20
+bubbleCornerMerged: 7
+bubbleOuterMargin: 10
+imageCorner: 8
+avatarRadiusChatList: 0.76
+avatarRadiusChatListForum: 0.46
+subtitleAlpha: 0.86
+#
+background, chatBackground, chatKeyboard: #F5F8F7
+badgeMutedText, badgeText, bubbleIn_background, chatKeyboardButton, checkContent, circleButtonChat, circleButtonOverlay, circleButtonRegularIcon, circleButtonThemeIcon, controlContent, filling, headerIcon, headerLightBackground, headerTabActiveText, headerText, overlayFilling, promoContent: #FFFFFF
+fillingPressed: #E7F0ED
+bubbleIn_text, bubbleOut_text, headerLightText, text: #142728
+background_icon, background_text, background_textLight, bubbleIn_time, chatListIcon, chatListMute, icon, textLight, textPlaceholder: #506567
+iconLight: #6A807F
+bubbleIn_separator, chatSeparator, inputInactive, separator, shareSeparator: #DFE8E6
+headerBackground, notification, notificationPlayer, passcode: #103E40
+headerTabInactiveText: #C1D8D4
+headerBadge, headerTabActive: #76E1C5
+badge, bubbleIn_progress, bubbleIn_textLink, chatListAction, chatListVerify, chatSendButton, checkActive, circleButtonActive, circleButtonChatIcon, circleButtonOverlayIcon, circleButtonRegular, circleButtonTheme, controlActive, headerButtonIcon, headerLightIcon, iconActive, inlineIcon, inlineOutline, inlineText, inputActive, introSectionActive, messageAuthor, profileSectionActive, profileSectionActiveContent, progress, promo, seekDone, sliderActive, textLink, textNeutral, textSearchQueryHighlight, ticks, ticksRead, togglerActive, togglerPositive: #00695F
+badgeMuted: #627B79
+introSection: #C1D3CF
+bubbleOut_background: #D5F3E8
+bubbleOut_inlineIcon, bubbleOut_inlineOutline, bubbleOut_inlineText, bubbleOut_messageAuthor, bubbleOut_progress, bubbleOut_textLink, bubbleOut_ticks, bubbleOut_ticksRead: #075E54
+bubbleOut_time: #396A61
+bubbleOut_separator: #ABDACC
+avatarArchive, avatarReplies, avatarReplies_big, avatarSavedMessages, avatarSavedMessages_big: #087D70
+bubbleIn_textLinkPressHighlight, bubbleOut_textLinkPressHighlight, textLinkPressHighlight: #087D7026

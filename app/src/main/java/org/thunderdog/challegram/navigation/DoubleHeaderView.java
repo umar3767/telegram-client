@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -75,7 +77,7 @@ public class DoubleHeaderView extends FrameLayoutFix implements RtlCheckListener
     };
     titleView.setScrollDisabled(true);
     titleView.setTextColor(Theme.headerTextColor());
-    titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18f);
+    titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, InterfaceStyle.TITLE);
     titleView.setTypeface(Fonts.getRobotoMedium());
     titleView.setSingleLine(true);
     titleView.setEllipsize(TextUtils.TruncateAt.END);

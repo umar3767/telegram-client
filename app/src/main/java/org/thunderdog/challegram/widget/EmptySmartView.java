@@ -211,7 +211,7 @@ public class EmptySmartView extends View {
 
     Drawables.draw(c, icon, viewWidth / 2 - icon.getMinimumWidth() / 2, Screen.dp(12f), Paints.getBackgroundIconPorterDuffPaint());
     if (title != null) {
-      c.drawText(title.text, viewWidth / 2 - titleWidth / 2, icon.getMinimumHeight() + Screen.dp(32f) + Screen.dp(12f), Paints.getMediumTextPaint(TITLE_TEXT_SIZE_DP, Theme.textDecent2Color(), title.needFakeBold));
+      c.drawText(title.text, viewWidth / 2 - titleWidth / 2, icon.getMinimumHeight() + Screen.dp(32f) + Screen.dp(12f), Paints.getMediumTextPaint(TITLE_TEXT_SIZE_DP, Theme.textAccentColor(), title.needFakeBold));
     }
 
     if (staticLayout != null) {

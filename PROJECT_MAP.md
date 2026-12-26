@@ -1,4 +1,4 @@
-# FOUNDATION source map
+# Orvio source map
 
 Telegram X v0.29.1.1817 at 2258d6dbb5c2a163dd017a1607dce3b783292502. Upstream README and setup entry point are preserved as UPSTREAM.md and scripts/upstream-setup.sh. See LICENSE (GPLv3) and submodule licenses.
 
@@ -17,3 +17,11 @@ Telegram X v0.29.1.1817 at 2258d6dbb5c2a163dd017a1607dce3b783292502. Upstream RE
 - Theme handling in theme/ThemeManager.java and theme/ThemedColorAnimator.java.
 - Client and account lifecycle in telegram/Tdlib.java, telegram/TdlibAccount.java and telegram/TdlibManager.java.
 - Notifications in telegram/TdlibNotificationManager.java. Local settings in unsorted/Settings.java.
+
+## Orvio interface
+
+- App identity defaults live in `local.properties.sample`. The launcher uses `app/src/main/res/drawable/orvio_{mark,symbol}.xml` and the adaptive icons in `app/src/sinceOreo`.
+- Before TDLib starts, `ApiSetupActivity.kt` uses `app/src/main/res/layout/api_setup.xml`, `values*/orvio.xml` and the field and action drawables. In the client, the built-in palettes are `app/src/main/other/themes/{Classic,Night Blue}.tgx-theme`. Run `python3 scripts/check-design.py` for text contrast.
+- Inside the Java package above, `tool/InterfaceStyle.java` holds shared metrics, icon rendering and the API 35 scroll hint. See `v/{Custom,Messages}RecyclerView.java`, `navigation/NavigationController.java` and `mediaview/MediaViewController.java` for motion.
+- Entry and navigation use `ui/{Intro,Phone,Main}Controller.java` and `navigation/ViewPagerTopView.java`. List rows use `component/dialogs/ChatView.java` and `data/TGChat.java`. Message entry uses `component/chat/InputView.java` and `widget/SendButton.java`.
+- Shared headers and menus live in `navigation/{HeaderView,DoubleHeaderView,ComplexHeaderView,DrawerHeaderView,DrawerItemView,OptionsLayout}.java`. Other shared states use `component/base/SettingView.java` and `widget/{EmptySmartView,EmptyTextView}.java`.

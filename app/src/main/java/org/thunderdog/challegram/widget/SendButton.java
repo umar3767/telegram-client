@@ -158,6 +158,8 @@ public class SendButton extends View implements FactorAnimator.Target, TooltipOv
           slowModeCounterController.getSlowModeDelayProgress() : 1f;
 
         if (slowModeDelayProgress == 1f) {
+          c.drawCircle(cx, cy, Screen.dp(20f), Paints.fillingPaint(me.vkryl.core.ColorUtils.alphaColor(
+            .13f * (1f - editFactor) * sendScale, Theme.chatSendButtonColor())));
           Drawables.draw(c, sendIcon, iconX, iconY, paint);
         } else {
           int s = Views.save(c);

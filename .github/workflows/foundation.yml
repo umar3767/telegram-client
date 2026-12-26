@@ -2,7 +2,7 @@ name: Android Foundation
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, design-motion]
     paths-ignore: ['**/*.md', '.agents/**']
 permissions:
   contents: read
@@ -25,6 +25,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@4c125117fe7c5aed11272ec4213f602f012f89f2 # v5
         with:
           validate-wrappers: true
+      - name: Check built-in text contrast
+        run: python3 scripts/check-design.py
       - name: Prepare pinned dependencies
         run: bash scripts/setup.sh
       - name: Debug build, lint and unit tests
@@ -64,3 +66,10 @@ jobs:
           name: foundation-debug
       - name: Offline startup on Android 15 with ARM translation
         run: bash scripts/emulator-smoke.sh
+      - name: Save offline welcome screen if available
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: welcome
+          path: intro.png
+          if-no-files-found: ignore
+          retention-days: 3

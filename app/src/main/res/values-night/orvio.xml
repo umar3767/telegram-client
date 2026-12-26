@@ -1,0 +1,11 @@
+<resources>
+  <color name="orvio_canvas">#0F191C</color>
+  <color name="orvio_surface">#182629</color>
+  <color name="orvio_title">#EEF6F3</color>
+  <color name="orvio_muted">#ABC0BE</color>
+  <color name="orvio_line">#576E6E</color>
+  <color name="orvio_accent">#76E1C5</color>
+  <color name="orvio_on_accent">#10302F</color>
+  <color name="orvio_error">#FF9CA3</color>
+  <bool name="orvio_light">false</bool>
+</resources>

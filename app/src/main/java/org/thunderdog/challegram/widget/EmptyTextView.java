@@ -28,7 +28,7 @@ public class EmptyTextView extends NoScrollTextView {
     setTextColor(Theme.textDecent2Color());
 
     setTypeface(Fonts.getRobotoRegular());
-    setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f);
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
     setGravity(Gravity.CENTER);
   }
 

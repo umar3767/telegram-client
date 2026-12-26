@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.RectF;
@@ -310,7 +312,9 @@ public class DrawerItemView extends BaseView implements FactorAnimator.Target, A
       c.drawColor(ColorUtils.alphaColor(.85f, Theme.fillingColor()));
     }
     if (icon != null) {
-      Drawables.draw(c, icon, rtl ? viewWidth - iconLeft - icon.getMinimumWidth() : iconLeft, iconTop, Paints.getIconGrayPorterDuffPaint());
+      int left = rtl ? viewWidth - iconLeft - icon.getMinimumWidth() : iconLeft;
+      InterfaceStyle.drawIconTile(c, left + icon.getMinimumWidth() / 2f, iconTop + icon.getMinimumHeight() / 2f, Theme.getColor(ColorId.iconActive));
+      Drawables.draw(c, icon, left, iconTop, Paints.getIconGrayPorterDuffPaint());
     }
     if (trimmedText != null) {
       trimmedText.draw(c, textLeft, textLeft + trimmedText.getWidth(), 0, Screen.dp(17f));

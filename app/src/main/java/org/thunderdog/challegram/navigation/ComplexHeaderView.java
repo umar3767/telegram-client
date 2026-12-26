@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -667,7 +669,7 @@ public class ComplexHeaderView extends BaseView implements RtlCheckListener, Sti
       }
 
       avatarTextScale = DEFAULT_AVATAR_TEXT_SCALE;
-      trimmedTitle = new Text.Builder(title, getCurrentScaledTextMaxWidth() - additionalTextEndPadding, Paints.robotoStyleProvider(18), getTitleColorSet())
+      trimmedTitle = new Text.Builder(title, getCurrentScaledTextMaxWidth() - additionalTextEndPadding, Paints.robotoStyleProvider(InterfaceStyle.TITLE), getTitleColorSet())
         .lineWidthProvider((lineIndex, y, defaultMaxWidth, lineHeight) -> defaultMaxWidth - getTextOffsetLeft() - getTextOffsetRight())
         .lineMarginProvider((lineIndex, y, defaultMaxWidth, lineHeight) -> lineIndex == 0 ? getTextOffsetLeft() : 0)
         .singleLine()
@@ -678,7 +680,7 @@ public class ComplexHeaderView extends BaseView implements RtlCheckListener, Sti
       if (trimmedTitle.isEllipsized()) {
         int maxLineCount = 2;
         do {
-          trimmedTitleExpanded = new Text.Builder(title, getExpandedMaxTextWidth() - additionalTextEndPadding, Paints.robotoStyleProvider(18), getTitleColorSet())
+          trimmedTitleExpanded = new Text.Builder(title, getExpandedMaxTextWidth() - additionalTextEndPadding, Paints.robotoStyleProvider(InterfaceStyle.TITLE), getTitleColorSet())
             .lineMarginProvider((lineIndex, y, defaultMaxWidth, lineHeight) -> lineIndex == 0 ? getTextOffsetLeft() : 0)
             .maxLineCount(maxLineCount)
             .clipTextArea()

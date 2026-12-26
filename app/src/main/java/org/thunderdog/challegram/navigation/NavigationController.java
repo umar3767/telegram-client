@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -59,14 +61,11 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
   static final boolean USE_PREVIEW_FADE = true;
   static final boolean USE_LAYOUT_LIMITS = false;
 
-  static final int SLOW_HARD_TRANSITION_DURATION = 500;
-  static final int HARD_TRANSITION_DURATION = 400; // 400; //400
-
   static final int MINIMUM_DROP_DURATION = 60; //60
-  static final int MAXIMUM_DROP_DURATION = 200; //200
+  static final int MAXIMUM_DROP_DURATION = 180;
 
-  static final int MINIMUM_VERTICAL_DROP_DURATION = 160;
-  static final int MAXIMUM_VERTICAL_DROP_DURATION = 300;
+  static final int MINIMUM_VERTICAL_DROP_DURATION = 90;
+  static final int MAXIMUM_VERTICAL_DROP_DURATION = 220;
 
   static final float PREVIEW_FADED_FACTOR       = .92f;
   static final float PREVIEW_FADE_CHANGE_FACTOR = .08f;
@@ -910,9 +909,10 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
     final boolean fastAnimation;
     int direction;
 
-    if ((mode & MODE_FADE) == MODE_FADE) {
+    final boolean reducedMotion = Settings.instance().needReduceMotion();
+    if (reducedMotion || (mode & MODE_FADE) == MODE_FADE) {
       direction = TRANSLATION_FADE;
-      fastAnimation = false;
+      fastAnimation = reducedMotion;
     } else {
       if (forward) {
         fastAnimation = controller.forceFastAnimation();
@@ -921,9 +921,6 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
         ViewController<?> current = getStack().getCurrent();
         fastAnimation = controller.forceFastAnimation();
         direction = fastAnimation || current == null || current.forceFadeMode() ? TRANSLATION_FADE : current.usePopupMode() ? TRANSLATION_VERTICAL : TRANSLATION_HORIZONTAL;
-      }
-      if (Settings.instance().needReduceMotion() && (direction == TRANSLATION_HORIZONTAL)) {
-        direction = TRANSLATION_FADE;
       }
     }
 
@@ -1028,17 +1025,17 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
 
     switch (direction) {
       case TRANSLATION_FADE: {
-        animator.setDuration(Config.DEBUG_NAV_ANIM ? 1000l : fastAnimation ? 120l : 180l);
+        animator.setDuration(Config.DEBUG_NAV_ANIM ? 1000l : fastAnimation ? InterfaceStyle.FADE : 165L);
         animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
         break;
       }
       case TRANSLATION_VERTICAL: {
-        animator.setDuration(forward ? HARD_TRANSITION_DURATION : SLOW_HARD_TRANSITION_DURATION);
+        animator.setDuration(forward ? InterfaceStyle.ENTER : InterfaceStyle.EXIT);
         animator.setInterpolator(AnimatorUtils.NAVIGATION_INTERPOLATOR);
         break;
       }
       case TRANSLATION_HORIZONTAL: {
-        animator.setDuration(HARD_TRANSITION_DURATION);
+        animator.setDuration(forward ? InterfaceStyle.ENTER : InterfaceStyle.EXIT);
         animator.setInterpolator(AnimatorUtils.NAVIGATION_INTERPOLATOR);
         break;
       }

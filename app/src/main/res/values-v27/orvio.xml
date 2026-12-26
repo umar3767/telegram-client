@@ -1,0 +1,6 @@
+<resources>
+  <style name="OrvioSetup" parent="OrvioSetupBase">
+    <item name="android:navigationBarColor">@color/orvio_canvas</item>
+    <item name="android:windowLightNavigationBar">@bool/orvio_light</item>
+  </style>
+</resources>
