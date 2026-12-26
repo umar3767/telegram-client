@@ -909,7 +909,8 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
     final boolean fastAnimation;
     int direction;
 
-    final boolean reducedMotion = Settings.instance().needReduceMotion();
+    final boolean reducedMotion = Settings.instance().needReduceMotion() ||
+      (android.os.Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled());
     if (reducedMotion || (mode & MODE_FADE) == MODE_FADE) {
       direction = TRANSLATION_FADE;
       fastAnimation = reducedMotion;
@@ -1209,9 +1210,9 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
       });
 
       if (translationMode == TRANSLATION_VERTICAL) {
-        animator.setDuration(calculateDropDuration(lastTranslation, velocity, MAXIMUM_VERTICAL_DROP_DURATION, MINIMUM_VERTICAL_DROP_DURATION));
+        animator.setDuration(InterfaceStyle.motion(calculateDropDuration(lastTranslation, velocity, MAXIMUM_VERTICAL_DROP_DURATION, MINIMUM_VERTICAL_DROP_DURATION)));
       } else {
-        animator.setDuration(calculateDropDuration(lastTranslation, velocity, MAXIMUM_DROP_DURATION, MINIMUM_DROP_DURATION));
+        animator.setDuration(InterfaceStyle.motion(calculateDropDuration(lastTranslation, velocity, MAXIMUM_DROP_DURATION, MINIMUM_DROP_DURATION)));
       }
       animator.start();
     }
@@ -1366,9 +1367,9 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
       });
 
       if (translationMode == TRANSLATION_VERTICAL) {
-        animator.setDuration(calculateDropDuration(currentHeight - lastTranslation, velocity, MAXIMUM_VERTICAL_DROP_DURATION, MINIMUM_VERTICAL_DROP_DURATION));
+        animator.setDuration(InterfaceStyle.motion(calculateDropDuration(currentHeight - lastTranslation, velocity, MAXIMUM_VERTICAL_DROP_DURATION, MINIMUM_VERTICAL_DROP_DURATION)));
       } else {
-        animator.setDuration(calculateDropDuration(currentWidth - lastTranslation, velocity, MAXIMUM_DROP_DURATION, MINIMUM_DROP_DURATION));
+        animator.setDuration(InterfaceStyle.motion(calculateDropDuration(currentWidth - lastTranslation, velocity, MAXIMUM_DROP_DURATION, MINIMUM_DROP_DURATION)));
       }
       animator.start();
     }

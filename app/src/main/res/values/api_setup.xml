@@ -1,9 +1,10 @@
 <resources>
-  <string name="api_title">Подключение</string>
-  <string name="api_help">Создайте приложение в разделе API development tools на https://my.telegram.org/apps и введите его данные.</string>
+  <string name="api_title">Доступ к Telegram</string>
+  <string name="api_help">Введите данные своего приложения из раздела API development tools.</string>
+  <string name="api_link" translatable="false">https://my.telegram.org/apps</string>
   <string name="orvio_brand">Orvio</string>
   <string name="orvio_caption">Неофициальный клиент Telegram</string>
-  <string name="api_local">Ключи хранятся на этом устройстве в зашифрованном виде.</string>
+  <string name="api_local">Ключи шифруются и хранятся только на этом устройстве.</string>
   <string name="api_id_hint">API ID</string>
   <string name="api_hash_hint">API Hash · 32 символа</string>
   <string name="api_continue">Сохранить и продолжить</string>

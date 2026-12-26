@@ -38,6 +38,7 @@ import androidx.collection.LongSparseArray;
 import com.google.android.gms.maps.MapsInitializer;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BaseActivity;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.U;
@@ -109,8 +110,8 @@ public class MediaLayout extends FrameLayoutFix implements
     void onSendPhoto (ImageGalleryFile file, boolean isFirst);
   }
 
-  public static final long REVEAL_DURATION = 220l;
-  public static final long REVEAL_HIDE_DURATION = 285l;
+  public static final long REVEAL_DURATION = InterfaceStyle.SHEET_IN;
+  public static final long REVEAL_HIDE_DURATION = InterfaceStyle.SHEET_OUT;
 
   public static final int MODE_DEFAULT = 0;
   public static final int MODE_LOCATION = 1;
@@ -902,7 +903,7 @@ public class MediaLayout extends FrameLayoutFix implements
       }
     });
     bottomBarAnimator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
-    bottomBarAnimator.setDuration(REVEAL_DURATION);
+    bottomBarAnimator.setDuration(InterfaceStyle.motion(REVEAL_DURATION));
     bottomBarAnimator.start();
   }
 
@@ -983,7 +984,7 @@ public class MediaLayout extends FrameLayoutFix implements
         }
       });*/
       animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
-      animator.setDuration(REVEAL_HIDE_DURATION);
+      animator.setDuration(InterfaceStyle.motion(REVEAL_HIDE_DURATION));
       animator.addListener(endListener);
       if (pendingPopup != null) {
         pendingPopup.animateRevealFactor(0f);
@@ -992,7 +993,7 @@ public class MediaLayout extends FrameLayoutFix implements
     }
 
     ValueAnimator animator = AnimatorUtils.simpleValueAnimator();
-    animator.setDuration(REVEAL_DURATION);
+    animator.setDuration(InterfaceStyle.motion(REVEAL_DURATION));
     final float fromFactor = bottomBarFactor;
     final float factorDiff = -bottomBarFactor;
 
@@ -1024,10 +1025,10 @@ public class MediaLayout extends FrameLayoutFix implements
   public void modifyBaseHideAnimator (final ValueAnimator animator) {
     if (hideCollapsed || headerFactor != 0f) {
       animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
-      animator.setDuration(REVEAL_DURATION);
+      animator.setDuration(InterfaceStyle.motion(REVEAL_DURATION));
     } else {
       animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
-      animator.setDuration(REVEAL_HIDE_DURATION);
+      animator.setDuration(InterfaceStyle.motion(REVEAL_HIDE_DURATION));
       if (headerFactor != 0f && hideCircular) {
         ignoreHeaderStyles = true;
         animator.addUpdateListener(animation -> setHeaderFactor(AnimatorUtils.getFraction(animation)));
@@ -1043,7 +1044,7 @@ public class MediaLayout extends FrameLayoutFix implements
   @Override
   public Animator createCustomShowAnimator () {
     ValueAnimator animator = AnimatorUtils.simpleValueAnimator();
-    animator.setDuration(REVEAL_DURATION);
+    animator.setDuration(InterfaceStyle.motion(REVEAL_DURATION));
     animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
     animator.addUpdateListener(animation -> setRevealFactor(AnimatorUtils.getFraction(animation)));
     animator.addListener(new AnimatorListenerAdapter() {
@@ -1068,7 +1069,7 @@ public class MediaLayout extends FrameLayoutFix implements
 
   @Override
   public void modifyBaseShowAnimator (ValueAnimator animator) {
-    animator.setDuration(REVEAL_DURATION);
+    animator.setDuration(InterfaceStyle.motion(REVEAL_DURATION));
     animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
   }
 

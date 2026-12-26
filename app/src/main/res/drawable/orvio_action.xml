@@ -1,7 +1,7 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#30888888">
   <item>
     <shape>
-      <corners android:radius="16dp"/>
+      <corners android:radius="@dimen/orvio_action_radius"/>
       <solid android:color="@color/orvio_accent"/>
     </shape>
   </item>

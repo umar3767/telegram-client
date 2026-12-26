@@ -40,6 +40,7 @@ import com.google.android.gms.safetynet.SafetyNet;
 import org.drinkless.tdlib.TdApi;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.TDLib;
@@ -477,7 +478,8 @@ public class PasswordController extends ViewController<PasswordController.Args> 
     forgotView.setId(R.id.btn_forgotPassword);
     forgotView.setTextColor(Theme.getColor(ColorId.textNeutral));
     addThemeTextColorListener(forgotView, ColorId.textNeutral);
-    forgotView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
+    forgotView.setMinHeight(Screen.dp(InterfaceStyle.TOUCH));
+    forgotView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
     forgotView.setPadding(Screen.dp(16f), Screen.dp(16f), Screen.dp(16f), Screen.dp(16f));
     forgotView.setOnClickListener(this);
     forgotView.setAlpha(0f);
@@ -487,7 +489,8 @@ public class PasswordController extends ViewController<PasswordController.Args> 
     cancelResetView.setId(R.id.btn_cancelReset);
     cancelResetView.setTextColor(Theme.getColor(ColorId.textNeutral));
     addThemeTextColorListener(cancelResetView, ColorId.textNeutral);
-    cancelResetView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
+    cancelResetView.setMinHeight(Screen.dp(InterfaceStyle.TOUCH));
+    cancelResetView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
     cancelResetView.setPadding(Screen.dp(16f), Screen.dp(16f), Screen.dp(16f), Screen.dp(6f));
     cancelResetView.setOnClickListener(this);
     Views.setClickable(cancelResetView);
@@ -614,7 +617,8 @@ public class PasswordController extends ViewController<PasswordController.Args> 
     hintView.setHighlightColor(Theme.textLinkHighlightColor());
     addThemeLinkTextColorListener(hintView, ColorId.textLink);
     addThemeHighlightColorListener(hintView, ColorId.textLinkPressHighlight);
-    hintView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
+    hintView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+    hintView.setLineSpacing(Screen.dp(3f), 1f);
     hintView.setTextColor(Theme.textDecentColor());
     addThemeTextColorListener(hintView, ColorId.textLight);
     hintView.setTypeface(Fonts.getRobotoRegular());

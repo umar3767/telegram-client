@@ -699,6 +699,7 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
       return null;
     }
     View view = dialog.findViewById(android.R.id.message);
+    if (view instanceof TextView) ((TextView) view).setLineSpacing(Screen.dp(3f), 1f);
     if (view != null) {
       if (dialogMessages == null) {
         dialogMessages = new ArrayList<>();
@@ -716,6 +717,9 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
       Views.makeFakeBold(v);
       if (v instanceof TextView) {
+        ((TextView) v).setAllCaps(false);
+        ((TextView) v).setMinHeight(Screen.dp(48f));
+        ((TextView) v).setMinWidth(Screen.dp(48f));
         ((TextView) v).setTextColor(theme.getColor(colorId));
         return true;
       }
@@ -741,10 +745,12 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
       ((TextView) view).setTextColor(textColor);
 
     view = dialog.findViewById(android.R.id.message);
+    if (view instanceof TextView) ((TextView) view).setLineSpacing(Screen.dp(3f), 1f);
     if (view instanceof TextView)
       ((TextView) view).setTextColor(textColor);
     
     view = Views.tryFindAndroidView(context, dialog, "alertTitle");
+    if (view instanceof TextView) ((TextView) view).setTypeface(android.graphics.Typeface.SERIF);
     Views.makeFakeBold(view);
     if (view instanceof TextView)
       ((TextView) view).setTextColor(textColor);

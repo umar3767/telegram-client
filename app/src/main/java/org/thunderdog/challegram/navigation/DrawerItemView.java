@@ -131,7 +131,7 @@ public class DrawerItemView extends BaseView implements FactorAnimator.Target, A
 
   public void setText (String text) {
     if (this.text == null || !StringUtils.equalsOrBothEmpty(this.text, text)) {
-      this.textLeft = Screen.dp(72f);
+      this.textLeft = Screen.dp(InterfaceStyle.SETTING_TEXT);
       this.text = text;
       trimText(true);
       invalidate();
@@ -316,10 +316,13 @@ public class DrawerItemView extends BaseView implements FactorAnimator.Target, A
       InterfaceStyle.drawIconTile(c, left + icon.getMinimumWidth() / 2f, iconTop + icon.getMinimumHeight() / 2f, Theme.getColor(ColorId.iconActive));
       Drawables.draw(c, icon, left, iconTop, Paints.getIconGrayPorterDuffPaint());
     }
+    int labelWidth = trimmedText != null ? trimmedText.getWidth() : 0;
+    int labelLeft = rtl ? viewWidth - textLeft - labelWidth : textLeft;
     if (trimmedText != null) {
-      trimmedText.draw(c, textLeft, textLeft + trimmedText.getWidth(), 0, Screen.dp(17f));
+      trimmedText.draw(c, labelLeft, labelLeft + labelWidth, 0, Screen.dp(17f));
     }
-    emojiStatusHelper.draw(c, textLeft + (trimmedText != null ? trimmedText.getWidth() + Screen.dp(6) : 0), Screen.dp(17f));
+    int gap = Screen.dp(6f);
+    emojiStatusHelper.draw(c, rtl ? labelLeft - gap - emojiStatusHelper.getWidth() : labelLeft + labelWidth + gap, Screen.dp(17f));
     if (receiver != null) {
       layoutReceiver();
       if (receiver.needPlaceholder()) {

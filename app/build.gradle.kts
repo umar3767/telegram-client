@@ -313,6 +313,15 @@ val buildNativeTasks = mutableMapOf<String, TaskProvider<*>>()
 android {
   namespace = "org.thunderdog.challegram"
 
+  // Keep the verified build graph and native cache. The signing job only receives
+  // the finished APK. Owner signing is never enabled in the Gradle process.
+  if (providers.gradleProperty("orvioCandidate").orNull == "true") {
+    buildTypes.getByName("debug") {
+      isDebuggable = false
+      isJniDebuggable = false
+    }
+  }
+
   lint {
     disable += arrayOf(
       "MissingTranslation",
@@ -348,6 +357,7 @@ android {
   }
 
   defaultConfig {
+    testInstrumentationRunner = "org.thunderdog.challegram.OrvioUiAudit"
     applicationId = config.applicationId
     targetSdk = config.build.targetSdkVersion
     multiDexEnabled = true

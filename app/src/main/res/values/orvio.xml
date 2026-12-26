@@ -1,13 +1,13 @@
 <resources>
   <color name="orvio_ink">#103E40</color>
-  <color name="orvio_canvas">#F5F8F7</color>
-  <color name="orvio_surface">#FFFFFF</color>
-  <color name="orvio_title">#142728</color>
-  <color name="orvio_muted">#506567</color>
-  <color name="orvio_line">#ACBEBB</color>
-  <color name="orvio_accent">#00695F</color>
-  <color name="orvio_on_accent">#FFFFFF</color>
-  <color name="orvio_error">#B22835</color>
+  <color name="orvio_canvas">#F2EEE6</color>
+  <color name="orvio_surface">#FFFCF6</color>
+  <color name="orvio_title">#28251F</color>
+  <color name="orvio_muted">#665F55</color>
+  <color name="orvio_line">#887C6D</color>
+  <color name="orvio_accent">#914326</color>
+  <color name="orvio_on_accent">#FFFAF0</color>
+  <color name="orvio_error">#9E3032</color>
   <bool name="orvio_light">true</bool>
 
   <style name="OrvioSetupBase" parent="@android:style/Theme.Material.Light.NoActionBar">
@@ -19,12 +19,20 @@
     <item name="android:windowLightStatusBar">@bool/orvio_light</item>
   </style>
   <style name="OrvioSetup" parent="OrvioSetupBase"/>
+  <dimen name="orvio_input_radius">12dp</dimen>
+  <dimen name="orvio_action_radius">16dp</dimen>
+  <style name="OrvioDisplay" parent="OrvioCaption">
+    <item name="android:textSize">32sp</item>
+    <item name="android:fontFamily">serif</item>
+    <item name="android:letterSpacing">-0.025</item>
+    <item name="android:textColor">@color/orvio_title</item>
+  </style>
   <style name="OrvioCaption">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
     <item name="android:textSize">14sp</item>
     <item name="android:textColor">@color/orvio_muted</item>
-    <item name="android:lineSpacingExtra">3dp</item>
+    <item name="android:lineSpacingExtra">4dp</item>
   </style>
   <style name="OrvioLabel" parent="OrvioCaption">
     <item name="android:layout_marginTop">16dp</item>
@@ -35,8 +43,8 @@
   <style name="OrvioInput">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
-    <item name="android:minHeight">54dp</item>
-    <item name="android:padding">15dp</item>
+    <item name="android:minHeight">56dp</item>
+    <item name="android:padding">16dp</item>
     <item name="android:background">@drawable/orvio_field</item>
     <item name="android:textSize">17sp</item>
     <item name="android:textColor">@color/orvio_title</item>

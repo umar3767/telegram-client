@@ -46,6 +46,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.core.view.ViewCompat;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.component.sticker.TGStickerObj;
@@ -82,10 +83,10 @@ import me.vkryl.core.lambda.Destroyable;
 
 public class ViewPagerTopView extends FrameLayoutFix implements RtlCheckListener, View.OnClickListener, View.OnLongClickListener, Destroyable, TGLegacyManager.EmojiLoadListener, FactorAnimator.Target {
   public static final @Dimension(unit = Dimension.DP) float SELECTION_HEIGHT = 2f;
-  public static final @Dimension(unit = Dimension.DP) float ICON_SIZE = 24f;
-  public static final @Dimension(unit = Dimension.DP) float DEFAULT_ITEM_PADDING = 19f;
-  public static final @Dimension(unit = Dimension.DP) float COMPACT_ITEM_PADDING = 10f;
-  public static final @Dimension(unit = Dimension.DP) float DEFAULT_ITEM_SPACING = 6f;
+  public static final @Dimension(unit = Dimension.DP) float ICON_SIZE = InterfaceStyle.ICON;
+  public static final @Dimension(unit = Dimension.DP) float DEFAULT_ITEM_PADDING = 16f;
+  public static final @Dimension(unit = Dimension.DP) float COMPACT_ITEM_PADDING = 12f;
+  public static final @Dimension(unit = Dimension.DP) float DEFAULT_ITEM_SPACING = 8f;
   public static final @Dimension(unit = Dimension.DP) float COMPACT_ITEM_SPACING = 4f;
 
   private static final int ITEM_ANIMATOR = 1;
@@ -1081,12 +1082,12 @@ public class ViewPagerTopView extends FrameLayoutFix implements RtlCheckListener
       int accent = disabledFactor == 0f ? selectionColor : ColorUtils.fromToArgb(selectionColor, textFromColor, disabledFactor);
       if (selectionRight > selectionLeft && selectionHeight > 0) {
         float mid = (selectionLeft + selectionRight) * .5f;
-        float half = Math.min(Screen.dp(14f), (selectionRight - selectionLeft) * .32f);
+        float half = Math.min(Screen.dp(10f), (selectionRight - selectionLeft) * .25f);
         android.graphics.RectF pill = Paints.getRectF();
         int inset = Screen.dp(4f);
         if (selectionRight - selectionLeft > 2 * inset && viewHeight > 4 * inset) {
           pill.set(selectionLeft + inset, 2 * inset, selectionRight - inset, viewHeight - 2 * inset);
-          c.drawRoundRect(pill, Screen.dp(12f), Screen.dp(12f), Paints.fillingPaint(ColorUtils.alphaColor(.12f, accent)));
+          c.drawRoundRect(pill, inset * 3f, inset * 3f, Paints.fillingPaint(ColorUtils.alphaColor(.14f, accent)));
         }
         pill.set(mid - half, selectionTop, mid + half, selectionBottom);
         c.drawRoundRect(pill, selectionHeight, selectionHeight, Paints.fillingPaint(accent));

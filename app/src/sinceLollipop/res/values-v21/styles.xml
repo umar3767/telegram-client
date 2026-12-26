@@ -5,7 +5,7 @@
     <item name="android:windowActionBarOverlay">true</item>
     <item name="android:colorPrimaryDark">@color/status_bar</item> <!-- status bar color -->
     <item name="android:colorPrimary">@color/apps_list</item> <!-- launched apps list -->
-    <item name="android:colorControlActivated">#ff5b95c2</item>
+    <item name="android:colorControlActivated">@color/orvio_accent</item>
     <item name="android:datePickerStyle">@style/DatePickerTheme</item>
     <item name="android:datePickerDialogTheme">@style/DialogTheme</item>
     <item name="android:timePickerStyle">@style/TimePickerTheme</item>
@@ -19,7 +19,7 @@
     <item name="android:windowActionBarOverlay">true</item>
     <item name="android:colorPrimaryDark">@color/status_bar</item> <!-- status bar color -->
     <item name="android:colorPrimary">@color/apps_list</item> <!-- launched apps list -->
-    <item name="android:colorControlActivated">#ff5b95c2</item>
+    <item name="android:colorControlActivated">@color/orvio_accent</item>
     <item name="android:datePickerStyle">@style/DatePickerTheme</item>
     <item name="android:datePickerDialogTheme">@style/DialogTheme</item>
     <item name="android:timePickerStyle">@style/TimePickerTheme</item>
@@ -41,14 +41,14 @@
     <item name="android:colorControlActivated">#ff9a9a9a</item>
   </style>
   <style name="DialogTheme" parent="@android:style/Theme.Material.Light.Dialog.Alert">
-    <item name="android:colorAccent">#ff039be5</item>
-    <item name="android:textColorLink">#ff039be5</item>
+    <item name="android:colorAccent">#FF914326</item>
+    <item name="android:textColorLink">#FF914326</item>
   </style>
   <style name="DialogThemeDark" parent="@android:style/Theme.Material.Dialog.Alert">
     <item name="android:headerBackground">#ff222E3C</item>
-    <item name="android:colorAccent">#ff64cefd</item>
+    <item name="android:colorAccent">#FFFFB590</item>
     <item name="android:textColorLink">#ff61A9E1</item>
-    <item name="android:colorBackground">#ff1C2733</item>
+    <item name="android:colorBackground">#FF262421</item>
   </style>
 
   <style name="WhiteRecyclerTheme" parent="@style/AppTheme">

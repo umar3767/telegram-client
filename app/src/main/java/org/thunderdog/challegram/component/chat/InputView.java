@@ -57,6 +57,7 @@ import androidx.annotation.StringRes;
 import androidx.core.view.inputmethod.InputConnectionCompat;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BaseActivity;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.Log;
@@ -194,10 +195,11 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
     this.paint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     this.paint.setColor(Theme.textPlaceholderColor());
     this.paint.setTypeface(Fonts.getRobotoRegular());
-    this.paint.setTextSize(Screen.sp(18f));
+    this.paint.setTextSize(Screen.sp(InterfaceStyle.COMPOSER));
     setGravity(Lang.gravity() | Gravity.TOP);
     setTypeface(Fonts.getRobotoRegular());
-    setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, InterfaceStyle.COMPOSER);
+    setLineSpacing(Screen.dp(2f), 1f);
     final int verticalPadding = Screen.dp(14f);
     if (Lang.rtl()) {
       setPadding(Screen.dp(55f), verticalPadding, Screen.dp(60f), verticalPadding);
@@ -208,7 +210,7 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
     setInputType(getInputType() | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES | EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE);
     setSingleLine(false);
     setMaxLines(8);
-    setMinimumHeight(Screen.dp(49f));
+    setMinimumHeight(Screen.dp(52f));
     setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     Views.clearCursorDrawable(this);
     setMaxCodePointCount(0);
@@ -1365,9 +1367,9 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
   protected void onDraw (Canvas c) {
     // Anchor the writing surface to the viewport as the text scrolls inside it.
     if (getId() == R.id.msg_input) {
-      float inset = Screen.dp(5f);
+      float inset = Screen.dp(4f);
       float action = Screen.dp(49f);
-      float radius = Screen.dp(19f);
+      float radius = Screen.dp(InterfaceStyle.FIELD_RADIUS);
       android.graphics.RectF field = Paints.getRectF();
       field.set(getScrollX() + (Lang.rtl() ? action : inset), getScrollY() + inset,
         getScrollX() + getWidth() - (Lang.rtl() ? inset : action), getScrollY() + getHeight() - inset);
@@ -1375,7 +1377,7 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
     }
     final int x = getPaddingLeft() + Screen.dp(placeholderIcon != null ? 20 : 0);
     final float alpha = showPlaceholder.getFloatValue();
-    final int offset = (int) (hasSubPlaceholder.getFloatValue() * (getTextSize() / 18 * 8));
+    final int offset = (int) (hasSubPlaceholder.getFloatValue() * (getTextSize() / InterfaceStyle.COMPOSER * 8));
     final int baseline = getBaseline();
 
     if (alpha > 0f) {
@@ -1387,8 +1389,8 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
       }
       for (ListAnimator.Entry<Text> entry : subtitleReplaceAnimator) {
         final int offset2 = (int) ((!entry.isAffectingList() ?
-          ((entry.getVisibility() - 1f) * (getTextSize() / 18f * 14f)):
-          ((1f - entry.getVisibility()) * (getTextSize() / 18f * 14f))));
+          ((entry.getVisibility() - 1f) * (getTextSize() / InterfaceStyle.COMPOSER * 14f)):
+          ((1f - entry.getVisibility()) * (getTextSize() / InterfaceStyle.COMPOSER * 14f))));
         entry.item.draw(c, x, baseline - offset / 2 + offset2, null, Math.min(alpha, entry.getVisibility()));
       }
       if (placeholderIcon != null) {

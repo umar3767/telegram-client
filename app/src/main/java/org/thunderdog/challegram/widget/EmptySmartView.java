@@ -21,6 +21,7 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.view.View;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.core.Lang;
@@ -189,7 +190,7 @@ public class EmptySmartView extends View {
 
   private void layoutTexts (int width) {
     titleWidth = title != null ? (int) U.measureText(title.text, Paints.getMediumTextPaint(TITLE_TEXT_SIZE_DP, title.needFakeBold)) : 0;
-    staticLayout = description != null ? new StaticLayout(description.text, Paints.getTextPaint16(), mode == MODE_EMPTY_RESTRICTED ? width - Screen.dp(8f) * 2 : width, Layout.Alignment.ALIGN_CENTER, 1f, Screen.dp(2.5f), false) : null;
+    staticLayout = description != null ? new StaticLayout(description.text, Paints.getTextPaint16(), Math.max(1, width - Screen.dp(InterfaceStyle.INSET) * 2), Layout.Alignment.ALIGN_CENTER, 1f, Screen.dp(4f), false) : null;
   }
 
   @Override

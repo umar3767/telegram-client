@@ -21,6 +21,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.component.dialogs.ChatView;
@@ -1200,11 +1201,11 @@ public class TGChat implements TdlibStatusManager.HelperTarget, ContentPreview.R
   private int textIconsPadding;
 
   private static TextStyleProvider getTextStyleProvider (int chatListMode) {
-    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE_BIG ? 16 : 15);
+    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE_BIG ? InterfaceStyle.BODY : 15);
   }
 
   private static TextStyleProvider getTitleStyleProvider (int chatListMode) {
-    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE_BIG ? 18 : 17);
+    return Paints.robotoStyleProvider(chatListMode == Settings.CHAT_MODE_3LINE_BIG ? InterfaceStyle.TITLE : 17);
   }
 
   public @Nullable IntList getTextIconIds () {

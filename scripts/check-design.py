@@ -38,5 +38,14 @@ for folder, name in [('values', 'Classic'), ('values-night', 'Night Blue')]:
                       ('badgeText', 'badge'), ('badgeMutedText', 'badgeMuted'), ('promoContent', 'promo'),
                       ('bubbleIn_text', 'bubbleIn_background'), ('bubbleIn_time', 'bubbleIn_background'),
                       ('bubbleOut_text', 'bubbleOut_background'), ('bubbleOut_time', 'bubbleOut_background'),
-                      ('bubbleOut_textLink', 'bubbleOut_background')])
+                      ('bubbleOut_textLink', 'bubbleOut_background'),
+                      ('bubbleIn_blockQuoteText', 'bubbleIn_background'), ('bubbleOut_blockQuoteText', 'bubbleOut_background'),
+                      ('textNegative', 'filling'), ('textSecure', 'filling'), ('inputActive', 'filling'),
+                      ('background_text', 'background'), ('background_textLight', 'background'),
+                      ('snackbarUpdateText', 'snackbarUpdate'), ('snackbarUpdateAction', 'snackbarUpdate'),
+                      ('tooltip_text', 'tooltip'), ('tooltip_textLink', 'tooltip'), ('fileContent', 'file'),
+                      ('badgeFailedText', 'badgeFailed'), ('bubbleOut_fileContent', 'bubbleOut_file')])
+    for gate, client in [('canvas', 'background'), ('title', 'text'), ('accent', 'promo'),
+                         ('muted', 'textLight'), ('surface', 'filling'), ('error', 'textNegative')]:
+        assert android[gate] == colors[client], (name, gate, client)
     print(name, 'setup and client text contrast passed')

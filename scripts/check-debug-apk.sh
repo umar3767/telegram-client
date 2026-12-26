@@ -15,7 +15,15 @@ apk=${apks[0]}
 badging=$("$tools/aapt2" dump badging "$apk")
 grep -E "^package: name='dev\.umar\.tgclient'" <<<"$badging"
 grep -E "^launchable-activity: name='org\.thunderdog\.challegram\.ApiSetupActivity'" <<<"$badging"
-grep '^application-debuggable' <<<"$badging"
+if [[ ${1:-} == --candidate ]]; then
+  if grep -Eq '^application-debuggable|^application-testOnly' <<<"$badging"; then
+    echo 'Refusing a debuggable or test-only candidate' >&2
+    exit 1
+  fi
+  grep -F "application-label:'Orvio'" <<<"$badging"
+else
+  grep '^application-debuggable' <<<"$badging"
+fi
 files=$(unzip -Z1 "$apk")
 grep -Fx 'classes.dex' <<<"$files"
 for abi in arm64-v8a armeabi-v7a; do

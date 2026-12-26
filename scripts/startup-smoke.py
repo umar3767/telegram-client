@@ -1,5 +1,7 @@
 """Black-box smoke test. Use only on a disposable Android 15 CI emulator."""
 import glob
+import os
+from pathlib import Path
 import re
 import subprocess
 import time
@@ -8,6 +10,8 @@ import xml.etree.ElementTree as ET
 PACKAGE = 'dev.umar.tgclient'
 ENTRY = PACKAGE + '/org.thunderdog.challegram.ApiSetupActivity'
 VAULT = 'no_backup/telegram-api.v1'
+AUDIT = Path('audit').is_dir()
+SIGNED = os.environ.get('ORVIO_SIGNED') == 'true'
 
 
 def adb(*args):
@@ -48,6 +52,17 @@ def verify_gate(nodes, density):
         bottom = end
     assert nodes['api_hash'].get('password') == 'true'
     print('Gate controls ordered, password masked, touch targets >=48dp')
+
+
+def dismiss_warning():
+    shell('uiautomator', 'dump', '/data/local/tmp/warning.xml')
+    root = ET.fromstring(shell('cat', '/data/local/tmp/warning.xml'))
+    if any('experimental build' in n.get('text', '').lower() for n in root.iter('node')):
+        for node in root.iter('node'):
+            if node.get('resource-id') == 'android:id/button1' or node.get('text', '').upper() == 'OK':
+                tap(node)
+                time.sleep(1)
+                break
 
 
 def performance(package):
@@ -150,8 +165,10 @@ if 'mInputShown=true' in shell('dumpsys', 'input_method'):
     shell('input', 'keyevent', 'KEYCODE_BACK')
 tap(wait_for(form, 'save button')['api_save'])
 ready()
-ciphertext = subprocess.check_output(['adb', 'exec-out', 'run-as', PACKAGE, 'cat', VAULT])
-assert len(ciphertext) == 67 and b'abcd' * 8 not in ciphertext
+if not AUDIT and not SIGNED:
+    ciphertext = subprocess.check_output(['adb', 'exec-out', 'run-as', PACKAGE, 'cat', VAULT])
+    assert len(ciphertext) == 67 and b'abcd' * 8 not in ciphertext
+dismiss_warning()
 print('Offline startup OK with no optional permissions or Firebase config')
 # Disposable, offline, empty installation. Never capture the secure credential form.
 welcome = fields()
@@ -175,11 +192,37 @@ launch()
 ready()
 print('Cold restart from Android Keystore OK')
 shell('am', 'force-stop', PACKAGE)
-shell('run-as', PACKAGE, 'dd', 'if=/dev/zero', 'of=' + VAULT, 'bs=67', 'count=1')
-launch()
-nodes = wait_for(form, 'corrupted settings recovery')
-assert nodes['api_error'].get('text') and not accepted()
-print('Damaged ciphertext returned to setup')
+if AUDIT:
+    audit_apk, = glob.glob('audit/*.apk')
+    assert 'Success' in adb('install', '-t', audit_apk)
+    component = PACKAGE + '.test/org.thunderdog.challegram.OrvioUiAudit'
+    result = subprocess.check_output(['adb', 'shell', 'am', 'instrument', '-w', '-r', component],
+                                     timeout=200).decode(errors='replace')
+    for line in result.splitlines():
+        if line.startswith(('INSTRUMENTATION_STATUS: screen=', 'INSTRUMENTATION_RESULT: audit=', 'INSTRUMENTATION_CODE:')):
+            print(line)
+    for name in ('welcome-dark', 'settings-light', 'settings-dark', 'appearance-dark',
+                 'sample-rows-light', 'preview-dark', 'preview-light'):
+        path = '/data/local/tmp/' + name + '.png'
+        if shell('test', '-s', path, '&&', 'echo', 'yes', '||', 'echo', 'no') == 'yes':
+            adb('pull', path, name + '.png')
+    assert 'audit=passed' in result and 'INSTRUMENTATION_CODE: -1' in result
+    assert len(glob.glob('*.png')) >= 7
+elif not SIGNED:
+    shell('run-as', PACKAGE, 'dd', 'if=/dev/zero', 'of=' + VAULT, 'bs=67', 'count=1')
+
+if not SIGNED:
+    launch()
+    nodes = wait_for(form, 'corrupted settings recovery')
+    assert nodes['api_error'].get('text') and not accepted()
+    print('Damaged ciphertext returned to setup')
+else:
+    # Final owner-signed build has no matching instrumentation APK. Check update-in-place instead.
+    assert 'Success' in adb('install', '-r', apk)
+    launch()
+    ready()
+    print('Signed reinstall retained encrypted credentials')
+    raise SystemExit(0)
 
 
 # Same software-rendered guest, native system list as context for the timing sample.

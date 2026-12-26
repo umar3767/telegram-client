@@ -26,6 +26,7 @@ import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.tool.Keyboard;
 
 import me.vkryl.android.AnimatorUtils;
@@ -147,7 +148,7 @@ public class KeyboardFrameLayout extends FrameLayoutFix implements ViewTreeObser
 
   private static final int ANIMATOR_ADDITIONAL_HEIGHT = 0;
 
-  private final FactorAnimator offset = new FactorAnimator(ANIMATOR_ADDITIONAL_HEIGHT, this, AnimatorUtils.DECELERATE_INTERPOLATOR, 1000L);
+  private final FactorAnimator offset = new FactorAnimator(ANIMATOR_ADDITIONAL_HEIGHT, this, AnimatorUtils.DECELERATE_INTERPOLATOR, InterfaceStyle.KEYBOARD);
   private Runnable afterAnimationFinish;
 
   private RunnableFloat updateTranslationListener;
@@ -159,6 +160,7 @@ public class KeyboardFrameLayout extends FrameLayoutFix implements ViewTreeObser
   public void requestAdditionalHeight (int height, @Nullable Runnable doAfter) {
     setContentAdditionalHeight(height, false);
     afterAnimationFinish = doAfter;
+    offset.setDuration(InterfaceStyle.motion(InterfaceStyle.KEYBOARD));
     offset.animateTo(height);
   }
 

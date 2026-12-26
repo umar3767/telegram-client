@@ -37,6 +37,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BaseActivity;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.R;
@@ -243,7 +244,7 @@ public class DrawerController extends ViewController<Void> implements View.OnCli
   protected View onCreateView (Context context) {
     shadowWidth = Screen.dp(7f);
 
-    currentWidth = Math.min(Screen.smallestSide() - Screen.dp(56f), Screen.dp(300f)) + shadowWidth;
+    currentWidth = Math.min(Screen.smallestSide() - Screen.dp(56f), Screen.dp(324f)) + shadowWidth;
 
     int currentWidth = currentWidth();
     contentView = new DrawerContentView(context) {
@@ -1078,7 +1079,7 @@ public class DrawerController extends ViewController<Void> implements View.OnCli
     final float startFactor = getFactor();
     final float diffFactor = 1f - startFactor;
     animator.addUpdateListener(animation -> setFactor(startFactor + diffFactor * AnimatorUtils.getFraction(animation)));
-    animator.setDuration(NavigationController.calculateDropDuration(lastTranslation(), velocity, 300, 180));
+    animator.setDuration(NavigationController.calculateDropDuration(lastTranslation(), velocity, InterfaceStyle.ENTER, InterfaceStyle.FADE));
     animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
     animator.addListener(new AnimatorListenerAdapter() {
       @Override
@@ -1111,7 +1112,7 @@ public class DrawerController extends ViewController<Void> implements View.OnCli
       ValueAnimator animator = AnimatorUtils.simpleValueAnimator();
       final float startFactor = getFactor();
       animator.addUpdateListener(animation -> setFactor(startFactor - startFactor * AnimatorUtils.getFraction(animation)));
-      animator.setDuration(NavigationController.calculateDropDuration(currentWidth() + lastTranslation(), velocity, 300, 180));
+      animator.setDuration(NavigationController.calculateDropDuration(currentWidth() + lastTranslation(), velocity, InterfaceStyle.ENTER, InterfaceStyle.FADE));
       animator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
       animator.addListener(new AnimatorListenerAdapter() {
         @Override

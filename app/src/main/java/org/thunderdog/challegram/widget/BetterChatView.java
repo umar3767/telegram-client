@@ -28,6 +28,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.component.dialogs.ChatView;
@@ -120,7 +121,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
     this.avatarReceiver = new AvatarReceiver(this);
     this.subtitleMediaReceiver = new ComplexReceiver(this, Config.MAX_ANIMATED_EMOJI_REFRESH_RATE);
     this.emojiStatusHelper = new EmojiStatusHelper(tdlib, this, null);
-    avatarReceiver.setBounds(Screen.dp(11f), Screen.dp(10f), Screen.dp(11f) + Screen.dp(52f), Screen.dp(10f) + Screen.dp(52f));
+    avatarReceiver.setBounds(Screen.dp(InterfaceStyle.GUTTER), Screen.dp(InterfaceStyle.GAP), Screen.dp(InterfaceStyle.GUTTER) + Screen.dp(InterfaceStyle.AVATAR), Screen.dp(InterfaceStyle.GAP) + Screen.dp(InterfaceStyle.AVATAR));
   }
 
   public void attach () {
@@ -187,11 +188,11 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
 
   private void layoutReceiver (int width) {
     if (Lang.rtl()) {
-      int x = Screen.dp(11f);
-      int avatarWidth = Screen.dp(52f);
-      avatarReceiver.setBounds(width - x - avatarWidth, Screen.dp(10f), width - x, Screen.dp(10f) + Screen.dp(52f));
+      int x = Screen.dp(InterfaceStyle.GUTTER);
+      int avatarWidth = Screen.dp(InterfaceStyle.AVATAR);
+      avatarReceiver.setBounds(width - x - avatarWidth, Screen.dp(InterfaceStyle.GAP), width - x, Screen.dp(InterfaceStyle.GAP) + Screen.dp(InterfaceStyle.AVATAR));
     } else {
-      avatarReceiver.setBounds(Screen.dp(11f), Screen.dp(10f), Screen.dp(11f) + Screen.dp(52f), Screen.dp(10f) + Screen.dp(52f));
+      avatarReceiver.setBounds(Screen.dp(InterfaceStyle.GUTTER), Screen.dp(InterfaceStyle.GAP), Screen.dp(InterfaceStyle.GUTTER) + Screen.dp(InterfaceStyle.AVATAR), Screen.dp(InterfaceStyle.GAP) + Screen.dp(InterfaceStyle.AVATAR));
     }
   }
 
@@ -288,7 +289,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
 
   private void setTrimmedTitle () {
     int width = getMeasuredWidth();
-    float avail = width - Screen.dp(72f) - ChatView.getTimePaddingRight();
+    float avail = width - Screen.dp(InterfaceStyle.ROW_TEXT) - ChatView.getTimePaddingRight();
     if (timeWidth != 0) {
       avail -= timeWidth + ChatView.getTimePaddingLeft();
     }
@@ -341,7 +342,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
 
   private void setTrimmedSubtitle () {
     int width = getMeasuredWidth();
-    float avail = width - Screen.dp(72f) - ChatView.getTimePaddingRight();
+    float avail = width - Screen.dp(InterfaceStyle.ROW_TEXT) - ChatView.getTimePaddingRight();
     if (subtitleIcon != 0) {
       avail -= Screen.dp(18f);
     }
@@ -356,7 +357,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
     this.displaySubtitle = new Text.Builder(
       subtitle,
       (int) avail,
-      Paints.robotoStyleProvider(16f),
+      Paints.robotoStyleProvider(15f),
       TextColorSets.Regular.LIGHT,
       (text, specificMedia) -> {
         if (this.displaySubtitle == text) {
@@ -379,7 +380,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
   @Override
   public void getTargetBounds (View targetView, Rect outRect) {
     if (displayTitle != null) {
-      int titleLeft = Screen.dp(72f);
+      int titleLeft = Screen.dp(InterfaceStyle.ROW_TEXT);
       int titleTop = Screen.dp(28f) + Screen.dp(1f) - Screen.dp(16f);
       Paint.FontMetricsInt fm = ChatView.getTitlePaint((flags & FLAG_FAKE_TITLE) != 0).getFontMetricsInt();
       int titleBottom = titleTop + U.getLineHeight(fm);
@@ -408,7 +409,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
       DrawAlgorithms.drawSimplestCheckBox(c, avatarReceiver, checkFactor);
     }
     boolean noSubtitle = BitwiseUtils.hasFlag(flags, FLAG_NO_SUBTITLE);
-    int titleLeft = Screen.dp(72f);
+    int titleLeft = Screen.dp(InterfaceStyle.ROW_TEXT);
     int titleTop;
     if (noSubtitle) {
       titleTop = (getHeight() - displayTitle.getHeight()) / 2;
@@ -430,7 +431,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
     if (!noSubtitle) {
       int subtitleOffset = -Screen.dp(1f);
       if (displaySubtitle != null) {
-        int subtitleLeft = Screen.dp(72f);
+        int subtitleLeft = Screen.dp(InterfaceStyle.ROW_TEXT);
         if (subtitleIcon != 0) {
           subtitleLeft += Screen.dp(20f);
         }
@@ -439,7 +440,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
         displaySubtitle.draw(c, subtitleLeft, subtitleTop, colorSet, 1f, subtitleMediaReceiver);
       }
       if (subtitleIcon != 0) {
-        Drawables.drawRtl(c, subtitleIconDrawable, Screen.dp(72f), Screen.dp(subtitleIcon == R.drawable.baseline_call_missed_18 ? 40f : 39f) + subtitleOffset, PorterDuffPaint.get(subtitleIconColorId), width, rtl);
+        Drawables.drawRtl(c, subtitleIconDrawable, Screen.dp(InterfaceStyle.ROW_TEXT), Screen.dp(subtitleIcon == R.drawable.baseline_call_missed_18 ? 40f : 39f) + subtitleOffset, PorterDuffPaint.get(subtitleIconColorId), width, rtl);
       }
     }
     if (time != null) {

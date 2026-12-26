@@ -1,9 +1,9 @@
-name: Android Foundation
+name: Orvio Android
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths-ignore: ['**/*.md', '.agents/**']
+    branches: [main, design-refinement]
+    paths-ignore: ['**/*.md', '.agents/**', '.github/workflows/orvio-sign.yml', '.github/workflows/audit-only.yml', '.github/workflows/orvio-publish.yml']
 permissions:
   contents: read
 concurrency:
@@ -29,8 +29,9 @@ jobs:
         run: python3 scripts/check-design.py
       - name: Prepare pinned dependencies
         run: bash scripts/setup.sh
-      - name: Debug build, lint and unit tests
-        run: ./gradlew --max-workers=3 --continue :app:assembleLatestUniversalDebug :app:lintLatestUniversalDebug :app:testLatestUniversalDebugUnitTest
+      - name: Build, lint, unit tests and UI test APK
+        run: |
+          ./gradlew --max-workers=3 --continue -PorvioCandidate=true :app:assembleLatestUniversalDebugAndroidTest :app:assembleLatestUniversalDebug :app:lintLatestUniversalDebug :app:testLatestUniversalDebugUnitTest
       - name: Require regression tests to have run
         run: |
           python3 - <<'PY'
@@ -39,16 +40,24 @@ jobs:
           assert int(suite.get("tests")) >= 5 and all(suite.get(k) == "0" for k in ("skipped", "errors", "failures"))
           print(suite.get("tests"), "credential regression tests passed")
           PY
-      - name: Verify debug APK
-        run: bash scripts/check-debug-apk.sh
-      - name: Save verified debug APK
+      - name: Verify non-debuggable candidate
+        run: bash scripts/check-debug-apk.sh --candidate
+      - name: Save installable CI candidate
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: foundation-debug
+          name: orvio-candidate
           path: app/build/outputs/apk/latestUniversal/debug/*.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: Save isolated test instrumentation
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ui-instrumentation
+          path: app/build/outputs/apk/androidTest/latestUniversal/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
 
   android15:
     needs: debug
@@ -63,13 +72,18 @@ jobs:
           sparse-checkout: scripts
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: foundation-debug
+          name: orvio-candidate
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: ui-instrumentation
+          path: audit
       - name: Offline startup on Android 15 with ARM translation
         run: bash scripts/emulator-smoke.sh
-      - name: Save offline welcome screen if available
+      - name: Save offline UI evidence
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: welcome
-          path: intro.png
+          name: orvio-screens
+          path: "*.png"
           if-no-files-found: ignore
-          retention-days: 3
+          retention-days: 14

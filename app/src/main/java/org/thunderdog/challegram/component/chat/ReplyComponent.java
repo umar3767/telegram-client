@@ -1163,8 +1163,8 @@ public class ReplyComponent implements Client.ResultHandler, Destroyable {
   }
 
   private static void initSizes () {
-    lineWidth = Screen.dp(3f);
-    paddingLeft = Screen.dp(7f);
+    lineWidth = Screen.dp(2f);
+    paddingLeft = Screen.dp(9f);
 
     height = Screen.dp(34f);
     mHeight = Screen.dp(41f);

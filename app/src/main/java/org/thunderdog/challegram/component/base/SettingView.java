@@ -318,7 +318,7 @@ public class SettingView extends FrameLayoutFix implements FactorAnimator.Target
   }
 
   private int measurePaddingLeft () {
-    return forcedPaddingLeft != 0 ? forcedPaddingLeft : Screen.dp(icon == null ? 16f : 73f);
+    return forcedPaddingLeft != 0 ? forcedPaddingLeft : Screen.dp(icon == null ? InterfaceStyle.INSET : InterfaceStyle.SETTING_TEXT);
   }
 
   @SuppressWarnings ("Range")
@@ -568,7 +568,7 @@ public class SettingView extends FrameLayoutFix implements FactorAnimator.Target
     lastMeasuredHeight = totalHeight;
 
     int paddingLeft = measurePaddingLeft();
-    int paddingRight = Screen.dp(17f) + forcedPaddingRight;
+    int paddingRight = Screen.dp(InterfaceStyle.INSET) + forcedPaddingRight;
 
     pLeft = paddingLeft;
 
@@ -638,7 +638,7 @@ public class SettingView extends FrameLayoutFix implements FactorAnimator.Target
     }
 
     pIconTop = (flags & FLAG_CENTER_ICON) != 0 && icon != null ?  (totalHeight / 2f - icon.getMinimumHeight() / 2f) : Screen.dp(type == TYPE_INFO || type == TYPE_INFO_COMPACT || type == TYPE_INFO_MULTILINE ? 20f : 16f);
-    pIconLeft = Screen.dp(18f);
+    pIconLeft = Screen.dp(InterfaceStyle.INSET);
   }
 
   private boolean subscribedToEmojiUpdates;
@@ -870,7 +870,7 @@ public class SettingView extends FrameLayoutFix implements FactorAnimator.Target
     boolean rtl = Lang.rtl();
     int width = getMeasuredWidth();
     if (icon != null) {
-      int x = (int) (rtl ? width - pIconLeft - icon.getMinimumWidth() : pIconLeft) + Screen.dp(24f) / 2 - icon.getMinimumWidth() / 2;
+      int x = (int) (rtl ? width - pIconLeft - icon.getMinimumWidth() : pIconLeft) + Screen.dp(InterfaceStyle.ICON) / 2 - icon.getMinimumWidth() / 2;
       float y = pIconTop;
       if (lastIconResource != 0 && icon.getMinimumWidth() <= Screen.dp(24f) && y >= Screen.dp(6f)) {
         int tint = Theme.getColor(iconColorId != 0 ? iconColorId : ColorId.iconActive);

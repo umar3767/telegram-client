@@ -23,6 +23,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.core.Lang;
 import org.thunderdog.challegram.navigation.ViewController;
@@ -54,28 +55,33 @@ public class SnackBar extends RelativeLayout {
     RelativeLayout.LayoutParams rp;
 
     rp = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-    rp.addRule(RelativeLayout.LEFT_OF, R.id.text_title);
+    rp.addRule(RelativeLayout.START_OF, R.id.text_title);
     rp.topMargin = rp.bottomMargin = Screen.dp(2f);
 
     textView = new TextView(context);
     textView.setTextColor(Theme.getColor(ColorId.snackbarUpdateText));
     textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-    textView.setPadding(Screen.dp(12f), Screen.dp(12f), 0, Screen.dp(12f));
+    textView.setPaddingRelative(Screen.dp(InterfaceStyle.GUTTER), Screen.dp(12f), 0, Screen.dp(12f));
     textView.setLayoutParams(rp);
     addView(textView);
 
     rp = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     rp.leftMargin = rp.rightMargin = rp.topMargin = rp.bottomMargin = Screen.dp(2f);
-    rp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+    rp.addRule(RelativeLayout.ALIGN_PARENT_END);
     actionView = new TextView(context);
+    actionView.setId(R.id.text_title);
     actionView.setPadding(Screen.dp(12f), Screen.dp(12f), Screen.dp(12f), Screen.dp(12f));
     actionView.setTextColor(Theme.getColor(ColorId.snackbarUpdateAction));
     actionView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+    actionView.setMinHeight(Screen.dp(InterfaceStyle.TOUCH));
+    actionView.setMinWidth(Screen.dp(InterfaceStyle.TOUCH));
+    actionView.setGravity(android.view.Gravity.CENTER);
+    actionView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     actionView.setLayoutParams(rp);
     Views.setClickable(actionView);
     addView(actionView);
 
-    ViewSupport.setThemedBackground(this, ColorId.snackbarUpdate);
+    ViewSupport.setThemedBackground(this, ColorId.snackbarUpdate).setCornerRadius(InterfaceStyle.FIELD_RADIUS);
 
     isShowing = new BoolAnimator(0, new FactorAnimator.Target() {
       @Override

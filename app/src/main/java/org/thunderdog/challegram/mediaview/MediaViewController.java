@@ -58,6 +58,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.drinkless.tdlib.Client;
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BaseActivity;
 import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.R;
@@ -199,8 +200,8 @@ public class MediaViewController extends ViewController<MediaViewController.Args
   EmojiToneHelper.Delegate, MessageListener, InputView.SelectionChangeListener, PopupLayout.ShowListener,
   RootFrameLayout.InsetsChangeListener{
 
-  private static final long REVEAL_ANIMATION_DURATION = /*BuildConfig.DEBUG ? 1800l :*/ 180;
-  private static final long REVEAL_OPEN_ANIMATION_DURATION = /*BuildConfig.DEBUG ? 1800l :*/ 180l;
+  private static final long REVEAL_ANIMATION_DURATION = InterfaceStyle.SHEET_OUT;
+  private static final long REVEAL_OPEN_ANIMATION_DURATION = InterfaceStyle.SHEET_IN;
 
   public static final int MODE_MESSAGES = 0; // opened from chat
   public static final int MODE_PROFILE = 1; // opened from profile or chat (in case of groups and channels)
@@ -3256,7 +3257,7 @@ public class MediaViewController extends ViewController<MediaViewController.Args
 
   private void animateCounterFactor (float factor) {
     if (this.counterAnimator == null) {
-      counterAnimator = new FactorAnimator(ANIMATOR_COUNTER, this, new OvershootInterpolator(3.8f), 260l, counterFactor);
+      counterAnimator = new FactorAnimator(ANIMATOR_COUNTER, this, AnimatorUtils.DECELERATE_INTERPOLATOR, InterfaceStyle.motion(180L), counterFactor);
     }
     counterAnimator.animateTo(factor);
   }

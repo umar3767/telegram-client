@@ -72,11 +72,11 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
     setOrientation(LinearLayout.VERTICAL);
 
     headerView = new CustomTextView(context, parent.tdlib());
-    headerView.setTextSize(InterfaceStyle.TITLE);
+    headerView.setTextSize(20f);
     headerView.setPadding(Screen.dp(20f), Screen.dp(20f), Screen.dp(20f), Screen.dp(6f));
     headerView.setTextColorId(ColorId.text);
     headerView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-    headerView.setMaxLineCount(1);
+    headerView.setMaxLineCount(2);
     headerView.setVisibility(View.GONE);
     addView(headerView);
 
@@ -170,7 +170,7 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
 
     text.setId(id);
     text.setTypeface(Fonts.getRobotoRegular());
-    text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f);
+    text.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(text, InterfaceStyle.BODY, 1.25f));
     final int textColorId = getOptionColorId(textColor);
     if (forcedTheme != null) {
       text.setTextColor(forcedTheme.getColor(textColorId));
@@ -184,7 +184,7 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
     text.setEllipsize(TextUtils.TruncateAt.END);
     text.setGravity(Lang.rtl() ? Gravity.RIGHT | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);
     text.setPadding(Screen.dp(20f), Screen.dp(1f), Screen.dp(20f), 0);
-    text.setCompoundDrawablePadding(Screen.dp(18f));
+    text.setCompoundDrawablePadding(Screen.dp(InterfaceStyle.GUTTER));
     if (icon != 0) {
       Drawable drawable = Drawables.get(context.getResources(), icon);
       if (drawable != null) {
@@ -268,7 +268,7 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
   public static EmojiTextView genSubtitle (Context context) {
     EmojiTextView text = new EmojiTextView(context);
     text.setScrollDisabled(true);
-    text.setMinHeight(Screen.dp(48f));
+    text.setMinHeight(Screen.dp(InterfaceStyle.TOUCH));
     text.setTypeface(Fonts.getRobotoRegular());
     text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
     text.setGravity(Lang.rtl() ? Gravity.RIGHT | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);

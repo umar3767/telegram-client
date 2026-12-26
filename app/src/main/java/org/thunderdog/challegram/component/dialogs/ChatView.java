@@ -84,7 +84,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
     if (titlePaintFake != null)
       titlePaintFake.setTextSize(Screen.dp(17f));
     if (timePaint != null)
-      timePaint.setTextSize(Screen.dp(12f));
+      timePaint.setTextSize(Screen.dp(InterfaceStyle.CAPTION));
   }
 
   private static void initPaints () {
@@ -103,8 +103,9 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
 
     timePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     timePaint.setColor(Theme.textDecentColor());
-    timePaint.setTextSize(Screen.dp(12f));
+    timePaint.setTextSize(Screen.dp(InterfaceStyle.CAPTION));
     timePaint.setTypeface(Fonts.getRobotoRegular());
+    timePaint.setFontFeatureSettings("tnum");
     ThemeManager.addThemeListener(timePaint, ColorId.textLight);
   }
 
@@ -235,12 +236,12 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
   public static float getAvatarSizeDp (int chatListMode) {
     switch (chatListMode) {
       case Settings.CHAT_MODE_3LINE_BIG:
-        return 54f;
+        return 52f;
       case Settings.CHAT_MODE_3LINE:
-        return 50f;
+        return InterfaceStyle.AVATAR;
       case Settings.CHAT_MODE_2LINE:
       default:
-        return 48f;
+        return InterfaceStyle.AVATAR;
     }
   }
 
@@ -253,7 +254,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
   }
 
   private static int getTimePadding () {
-    return Screen.dp(15f);
+    return Screen.dp(InterfaceStyle.GUTTER);
   }
 
   private static int getCounterOffset (int chatsListMode) {
@@ -303,7 +304,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
     switch (chatListMode) {
       case Settings.CHAT_MODE_3LINE:
       case Settings.CHAT_MODE_3LINE_BIG:
-        return Screen.dp(15f);
+        return Screen.dp(InterfaceStyle.GUTTER);
       case Settings.CHAT_MODE_2LINE:
       default:
         return Screen.dp(17f);

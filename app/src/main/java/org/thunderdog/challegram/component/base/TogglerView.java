@@ -219,22 +219,22 @@ public class TogglerView extends View implements FactorAnimator.Target, TooltipO
       fillingRect = new RectF();
     }
 
-    int start = Screen.dp(58f);
+    int start = Screen.dp(60f);
     int left = Screen.dp(4f);
-    int right = left + Screen.dp(34f);
+    int right = left + Screen.dp(38f);
 
     fillingRect.left = currentWidth - start + left;
     fillingRect.right = currentWidth - start + right;
 
-    int top = Screen.dp(20f);
-    int bottom = top + Screen.dp(14f);
+    int top = Screen.dp(16f);
+    int bottom = top + Screen.dp(22f);
 
     fillingRect.top = top;
     fillingRect.bottom = bottom;
 
-    origRadius = Screen.dpf(10f);
-    fillRadius = Screen.dp(7f);
-    float offset = Screen.dp(3f);
+    origRadius = Screen.dpf(8.5f);
+    fillRadius = Screen.dp(11f);
+    float offset = origRadius - fillRadius;
 
     minX = fillingRect.left - offset + origRadius;
     maxX = fillingRect.right + offset - origRadius;

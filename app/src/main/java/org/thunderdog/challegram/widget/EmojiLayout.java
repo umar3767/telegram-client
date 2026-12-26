@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.viewpager.widget.PagerAdapter;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.component.chat.EmojiToneHelper;
 import org.thunderdog.challegram.component.sticker.StickerSmallView;
@@ -518,10 +519,10 @@ public class EmojiLayout extends FrameLayoutFix implements ViewPager.OnPageChang
 
       if (toFactor == 1f && circleFactor == 0f) {
         circleAnimator.setInterpolator(AnimatorUtils.OVERSHOOT_INTERPOLATOR);
-        circleAnimator.setDuration(210L);
+        circleAnimator.setDuration(InterfaceStyle.motion(180L));
       } else {
         circleAnimator.setInterpolator(AnimatorUtils.DECELERATE_INTERPOLATOR);
-        circleAnimator.setDuration(100L);
+        circleAnimator.setDuration(InterfaceStyle.motion(100L));
       }
 
       circleAnimator.animateTo(toFactor);

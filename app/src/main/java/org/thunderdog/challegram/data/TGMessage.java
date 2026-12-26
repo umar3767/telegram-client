@@ -54,6 +54,7 @@ import androidx.collection.LongSparseArray;
 import org.drinkless.tdlib.Client;
 import org.drinkless.tdlib.TdApi;
 import org.drinkmore.Tracer;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BaseActivity;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.Log;
@@ -7957,9 +7958,9 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     xDatePadding = Screen.dp(40f);
     xDateTop = Screen.dp(26f);
 
-    xBubblePadding = Screen.dp(8f);
+    xBubblePadding = Screen.dp(InterfaceStyle.BUBBLE_INSET);
     xReactionBubblePadding = Screen.dp(10f);
-    xReactionBubblePaddingTop = Screen.dp(9f);
+    xReactionBubblePaddingTop = Screen.dp(8f);
     xReactionBubblePaddingBottom = Screen.dp(10f);
     xBubblePaddingSmall = Screen.dp(2f);
     xBubbleAvatarRadius = Screen.dp(BUBBLE_AVATAR_RADIUS);
@@ -7967,8 +7968,8 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     xBubbleLeft2 = Screen.dp(9f);
     xBubbleAvatarLeft = Screen.dp(6f);
 
-    xBubbleViewPadding = Screen.dp(3f);
-    xBubbleViewPaddingSmall = Screen.dp(1.5f);
+    xBubbleViewPadding = Screen.dp(InterfaceStyle.GROUP_GAP);
+    xBubbleViewPaddingSmall = Screen.dp(1f);
     xBubbleNameTop = Screen.dp(22f);
 
     xAvatarLeft = Screen.dp(9f);
@@ -7990,8 +7991,8 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
 
     xContentLeft = xAvatarLeft + xAvatarRadius * 2 + Screen.dp(10f);
     xContentOffset = Screen.dp(12f);
-    xPaddingTop = Screen.dp(7.5f);
-    xPaddingBottom = Screen.dp(7.5f);
+    xPaddingTop = Screen.dp(9f);
+    xPaddingBottom = Screen.dp(9f);
     xPaddingRight = Screen.dp(35f);
     xTextPadding = Screen.dp(10f);
 

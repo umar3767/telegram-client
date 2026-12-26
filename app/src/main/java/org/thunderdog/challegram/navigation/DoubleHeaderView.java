@@ -77,7 +77,7 @@ public class DoubleHeaderView extends FrameLayoutFix implements RtlCheckListener
     };
     titleView.setScrollDisabled(true);
     titleView.setTextColor(Theme.headerTextColor());
-    titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, InterfaceStyle.TITLE);
+    titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(titleView, InterfaceStyle.TITLE, 1.10f));
     titleView.setTypeface(Fonts.getRobotoMedium());
     titleView.setSingleLine(true);
     titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -90,7 +90,7 @@ public class DoubleHeaderView extends FrameLayoutFix implements RtlCheckListener
 
     subtitleView = new EmojiTextView(context);
     subtitleView.setScrollDisabled(true);
-    subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f);
+    subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(subtitleView, InterfaceStyle.CAPTION, 1.12f));
     subtitleView.setTypeface(Fonts.getRobotoRegular());
     subtitleView.setSingleLine(true);
     subtitleView.setEllipsize(TextUtils.TruncateAt.END);

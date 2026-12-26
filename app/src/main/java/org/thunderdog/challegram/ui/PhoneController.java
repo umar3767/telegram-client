@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.ApiCredentials;
 import org.thunderdog.challegram.ApiSession;
 import org.thunderdog.challegram.BuildConfig;
@@ -317,7 +318,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
       enteredPhoneNumber = initialPhoneNumberParts[1];
     }
 
-    int headerHeight = Screen.dp(mode == MODE_LOGIN ? 88f : 72f);
+    int headerHeight = Screen.dp(mode == MODE_LOGIN ? 92f : 72f);
 
     ((FrameLayoutFix.LayoutParams) recyclerView.getLayoutParams()).topMargin = headerHeight;
 
@@ -328,12 +329,12 @@ public class PhoneController extends EditBaseController<Void> implements Setting
     recyclerView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
     FrameLayoutFix countryWrap = new FrameLayoutFix(context);
-    int inset = mode == MODE_LOGIN ? Screen.dp(14f) : 0;
+    int inset = mode == MODE_LOGIN ? Screen.dp(InterfaceStyle.GUTTER) : 0;
     countryWrap.setPadding(Screen.dp(16f), Screen.dp(mode == MODE_LOGIN ? 6f : 12f), Screen.dp(16f), 0);
     countryWrap.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, headerHeight - inset, Gravity.TOP,
       inset, inset, inset, 0));
     if (mode == MODE_LOGIN) {
-      ViewSupport.setThemedBackground(countryWrap, ColorId.background, this).setCornerRadius(16f);
+      ViewSupport.setThemedBackground(countryWrap, ColorId.background, this).setCornerRadius(InterfaceStyle.FIELD_RADIUS);
     }
 
     countryView = new MaterialEditTextGroup(context, tdlib);
@@ -417,7 +418,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
         FrameLayoutFix.LayoutParams row = FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(76f));
         if (mode == MODE_LOGIN) {
           row.setMargins(inset, Screen.dp(10f), inset, 0);
-          ViewSupport.setThemedBackground(numberWrap, ColorId.background, PhoneController.this).setCornerRadius(16f);
+          ViewSupport.setThemedBackground(numberWrap, ColorId.background, PhoneController.this).setCornerRadius(InterfaceStyle.FIELD_RADIUS);
         }
         numberWrap.setLayoutParams(row);
 
@@ -441,6 +442,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
         codeView.addThemeListeners(PhoneController.this);
         codeView.setLayoutParams(params);
         codeView.getEditText().setId(R.id.login_code);
+        codeView.getEditText().setTextDirection(View.TEXT_DIRECTION_LTR);
         codeView.getEditText().setNextFocusDownId(R.id.login_phone);
         codeView.getEditText().setInputType(InputType.TYPE_CLASS_PHONE);
         codeView.getEditText().setFilters(new InputFilter[]{
@@ -544,6 +546,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
         numberView.setHint(getNumberHint());
         numberView.setLayoutParams(params);
         numberView.getEditText().setId(R.id.login_phone);
+        numberView.getEditText().setTextDirection(View.TEXT_DIRECTION_LTR);
         numberView.getEditText().setInputType(InputType.TYPE_CLASS_PHONE);
         numberView.setFocusListener(PhoneController.this);
         if (mode == MODE_ADD_CONTACT) {

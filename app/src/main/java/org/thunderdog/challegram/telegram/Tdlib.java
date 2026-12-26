@@ -327,7 +327,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       StackTraceElement[] stackTrace = new RuntimeException().getStackTrace();
       final CancellationSignal openTimeoutSignal = new CancellationSignal();
       client.send(tdlib.parameters, result -> {
-        if (BuildConfig.DEBUG && result instanceof TdApi.Ok) {
+        if ((BuildConfig.DEBUG || BuildConfig.EXPERIMENTAL) && result instanceof TdApi.Ok) {
           android.util.Log.i("TgxStartup", "TDLib parameters accepted");
         }
         long elapsed = SystemClock.uptimeMillis() - time;

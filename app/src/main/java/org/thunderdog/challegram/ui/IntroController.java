@@ -18,7 +18,6 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.StaticLayout;
@@ -834,13 +833,14 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
 
     textLayout = new TextLayout(context);
     textLayout.initWithController(this);
+    textLayout.setContentDescription(getTitle(0) + ". " + getDesc(0));
     textLayout.prepare(getTitle(0), getTitle(1), getTitle(2), getTitle(3), getTitle(4), getTitle(5));
     textLayout.prepare(Screen.currentWidth(), getDesc(0), getDesc(1), getDesc(2), getDesc(3), getDesc(4), getDesc(5));
     textLayout.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     textWrap.addView(textLayout);
 
-    params = FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(48f), Gravity.BOTTOM);
-    params.bottomMargin = params.leftMargin = params.rightMargin = Screen.dp(16f);
+    params = FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(52f), Gravity.BOTTOM);
+    params.bottomMargin = params.leftMargin = params.rightMargin = Screen.dp(InterfaceStyle.INSET);
     button = new NoScrollTextView(context) {
       @Override
       protected void onMeasure (int widthMeasureSpec, int heightMeasureSpec) {
@@ -866,7 +866,7 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
     button.setId(R.id.btn_startMessaging);
     button.setPadding(0, 0, 0, Screen.dp(1f));
     button.setTypeface(Fonts.getRobotoMedium());
-    button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f);
+    button.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(button, InterfaceStyle.BODY, 1.25f));
     button.setGravity(Gravity.CENTER);
     button.setText(getString(R.string.StartMessaging));
     button.setOnClickListener(this);
@@ -874,7 +874,7 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
     button.setLayoutParams(params);
     button.setTextColor(Theme.getColor(ColorId.promoContent));
     addThemeTextColorListener(button, ColorId.promoContent);
-    RippleSupport.setSimpleWhiteBackground(button, ColorId.promo, 16f, this);
+    RippleSupport.setSimpleWhiteBackground(button, ColorId.promo, InterfaceStyle.ACTION_RADIUS, this);
     textWrap.addView(button);
 
     progressAnimator = new BoolAnimator(0, new FactorAnimator.Target() {
@@ -1186,19 +1186,20 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
       titleWidths = new float[6];
 
       titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-      titlePaint.setTextSize(Screen.dp(27f));
-      titlePaint.setTypeface(Fonts.getRobotoMedium());
+      titlePaint.setTextSize(InterfaceStyle.typeSize(this, InterfaceStyle.DISPLAY, 1.15f));
+      titlePaint.setTypeface(android.graphics.Typeface.SERIF);
+      titlePaint.setLetterSpacing(-.025f);
       titlePaint.setColor(Theme.textAccentColor());
 
       textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-      textPaint.setTextSize(Screen.dp(16f));
+      textPaint.setTextSize(InterfaceStyle.typeSize(this, InterfaceStyle.BODY, 1.2f));
       textPaint.setTypeface(Fonts.getRobotoRegular());
       textPaint.setColor(Theme.textDecentColor());
 
-      paddingLeft = Screen.dp(16f);
-      offsetTop = Screen.dp(42f);
+      paddingLeft = Screen.dp(InterfaceStyle.INSET);
+      offsetTop = (int) titlePaint.getTextSize() + Screen.dp(14f);
 
-      titleY = Screen.dp(25f);
+      titleY = (int) titlePaint.getTextSize();
     }
 
     public void initWithController (IntroController c) {
@@ -1272,7 +1273,7 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
       this.staticLayoutWidth = viewWidth;
       int i = 0;
       for (StaticLayout ignored : staticLayouts) {
-        staticLayouts[i] = new StaticLayout(sequences[i], textPaint, viewWidth - Screen.dp(16f) * 2 < 0 ? viewWidth : viewWidth - Screen.dp(16f) * 2, Layout.Alignment.ALIGN_CENTER, 1f, lineSpacing(), false);
+        staticLayouts[i] = new StaticLayout(sequences[i], textPaint, Math.max(1, viewWidth - paddingLeft * 2), Layout.Alignment.ALIGN_CENTER, 1f, lineSpacing(), false);
         i++;
       }
     }
@@ -1296,36 +1297,24 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
         staticLayoutWidth = viewWidth;
       }
       if (staticLayouts[pos] == null) {
-        StaticLayout layout = new StaticLayout(text, textPaint, viewWidth - Screen.dp(16f) * 2 < 0 ? viewWidth : viewWidth - Screen.dp(16f) * 2, Layout.Alignment.ALIGN_CENTER, 1f, lineSpacing(), false);
+        StaticLayout layout = new StaticLayout(text, textPaint, Math.max(1, viewWidth - paddingLeft * 2), Layout.Alignment.ALIGN_CENTER, 1f, lineSpacing(), false);
         return (staticLayouts[pos] = layout);
       }
       return staticLayouts[pos];
     }
 
     private float factor;
-    private float buttonOffset;
-
-    public void setFactor (float factor, float buttonOffset) {
-      if (this.factor != factor || this.buttonOffset != buttonOffset) {
-        this.factor = factor;
-        this.buttonOffset = buttonOffset;
-        if (buttonOffset == 0f) {
-          origOffset = 0f;
-        }
-        invalidate();
-      }
+    public void setFactor (float factor) {
+      this.factor = factor;
+      invalidate();
     }
 
-    private int currentPage;
-    private float origOffset;
-
-    public void setPage (int page, float offset) {
-      if (this.currentPage != page || this.buttonOffset != offset) {
-        this.currentPage = page;
-        this.buttonOffset = offset;
-        this.origOffset = offset;
-        invalidate();
-      }
+    private void drawTitle (Canvas c, String title, float width, float x) {
+      float scale = Math.min(1f, Math.max(1, getWidth() - paddingLeft * 2) / Math.max(1f, width));
+      c.save();
+      c.scale(scale, scale, x, titleY);
+      c.drawText(title, x - width * .5f, titleY, titlePaint);
+      c.restore();
     }
 
     @Override
@@ -1340,109 +1329,66 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
       int viewWidth = getMeasuredWidth();
       int viewHeight = getMeasuredHeight();
 
-      int offsetY = (useCenter ? viewHeight : viewHeight - Screen.dp(16f) * 2 - Screen.dp(64f)) / 2 - Screen.dp(72f);
-
-      if (!useCenter) {
-        offsetY = Math.max(offsetY - Screen.dp(24f), Screen.dp(18f));
-      }
-
-      if (title != null) {
-        int x = (int) (viewWidth / 2 - titleWidth / 2 - (float) viewWidth * factor);
-        c.drawText(title, x, titleY + offsetY, titlePaint);
-      }
-
+      int indicatorY = viewHeight - Screen.dp(104f) - (int) (Screen.dp(48f) * yOffset);
       StaticLayout text = getStaticLayout(basePos, baseText);
-
+      StaticLayout nextText = getStaticLayout(previewPos, previewText);
+      int contentHeight = offsetTop + Math.max(text == null ? 0 : text.getHeight(), nextText == null ? 0 : nextText.getHeight());
+      int available = Math.max(1, indicatorY - Screen.dp(12f));
+      float scale = Math.min(1f, available / (float) contentHeight);
+      c.save();
+      c.translate(0, Math.max(0, (available - contentHeight * scale) * (useCenter ? .55f : .32f)));
+      c.scale(scale, scale, viewWidth * .5f, 0);
+      float travel = viewWidth / scale;
+      if (title != null) {
+        drawTitle(c, title, titleWidth, viewWidth * .5f - travel * factor);
+      }
       if (text != null) {
         c.save();
-        c.translate(paddingLeft - (float) viewWidth * factor, offsetTop + offsetY);
+        c.translate(paddingLeft - travel * factor, offsetTop);
         text.draw(c);
         c.restore();
       }
 
       if (preview != null) {
-        int x = (int) (viewWidth / 2 - previewWidth / 2 + (float) viewWidth * (1f - factor));
-        c.drawText(preview, x, titleY + offsetY, titlePaint);
+        drawTitle(c, this.preview, previewWidth, viewWidth * .5f + travel * (1f - factor));
       }
-
-      StaticLayout preview = getStaticLayout(previewPos, previewText);
-      if (preview != null) {
+      if (nextText != null) {
         c.save();
-        c.translate(paddingLeft + (float) viewWidth * (1f - factor), offsetTop + offsetY);
-        preview.draw(c);
+        c.translate(paddingLeft + travel * (1f - factor), offsetTop);
+        nextText.draw(c);
         c.restore();
       }
 
 
-      int spacing = Screen.dp(9f);
-      int radius = Screen.dp(2.5f);
-
-      int totalWidth = radius * 2 * 6 + spacing * 5;
-      int startX = viewWidth / 2 - totalWidth / 2;
-      int y = viewHeight - Screen.dp(80f) - Screen.dp(16f) - (int) (Screen.dp(48f) * yOffset * .75f);
-
-      int activeX = startX;
-
+      c.restore();
+      // Each segment follows the pager continuously, even if a swipe reverses.
+      float step = Screen.dp(20f);
+      float first = viewWidth / 2f - 2.5f * step;
+      float r = Screen.dp(1.5f);
       for (int i = 0; i < 6; i++) {
-        startX += radius;
-        c.drawCircle(startX, y, radius, Paints.fillingPaint(currentPage == i ? Theme.introDotActiveColor() : Theme.introDotInactiveColor()));
-
-        if (currentPage == i) {
-          activeX = startX;
-        }
-
-        startX += radius + spacing;
+        float x = first + step * i;
+        c.drawRoundRect(x - step * .35f, indicatorY - r, x + step * .35f, indicatorY + r,
+          r, r, Paints.fillingPaint(Theme.introDotInactiveColor()));
       }
-
-      float factor;
-      if (origOffset == 0f || buttonOffset == 0f) {
-        factor = buttonOffset;
-      } else if (origOffset < 0f) {
-        factor = -buttonOffset / origOffset;
-      } else {
-        factor = buttonOffset / origOffset;
-      }
-
-      if (factor != 0f) {
-        RectF rectF = Paints.getRectF();
-        float offset = (float) (spacing + radius + radius) * factor;
-        if (factor > 0f) {
-          rectF.set(activeX - radius, y - radius, activeX + offset + radius, y + radius);
-        } else {
-          rectF.set(activeX - radius + offset, y - radius, activeX + radius, y + radius);
-        }
-        c.drawRoundRect(rectF, radius, radius, Paints.fillingPaint(Theme.introDotActiveColor()));
-      }
+      float x = first + step * (Math.max(0, basePos) + factor);
+      c.drawRoundRect(x - step * .35f, indicatorY - r, x + step * .35f, indicatorY + r,
+        r, r, Paints.fillingPaint(Theme.introDotActiveColor()));
     }
   }
 
-  // Page
-
-  private int lastPosition;
-
   private int lastActualPosition;
-  private float lastOffset;
 
   @Override
   public void onPageScrolled (int position, float positionOffset, int positionOffsetPixels) {
     positionOffset = ViewPager.clampPositionOffset(positionOffset);
     lastActualPosition = position;
-    lastOffset = positionOffset;
     updateTexts(false);
-    float actualOffset = calculateActualOffset(position);
-    textLayout.setFactor(positionOffset, actualOffset);
-  }
-
-  private float calculateActualOffset (int position) {
-    return position == lastPosition ? lastOffset : position == lastPosition + 1 ? 1f + lastOffset : position == lastPosition - 1 ? lastOffset - 1f : lastOffset;
+    textLayout.setFactor(positionOffset);
   }
 
   @Override
   public void onPageSelected (int position) {
-    if (lastPosition != position) {
-      lastPosition = position;
-      textLayout.setPage(position, calculateActualOffset(lastActualPosition));
-    }
+    if (textLayout != null) textLayout.setContentDescription(getTitle(position) + ". " + getDesc(position));
   }
 
   @Override
@@ -1465,24 +1411,34 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
       setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
       brand = page == 0;
       icon = context.getDrawable(ICONS[page]).mutate();
-      if (!brand) icon.setTint(0xff76e1c5);
-      tile.setColor(0xff103e40);
+      if (!brand) icon.setTint(0xfffff8eb);
     }
 
     @Override
     protected void onDraw (Canvas canvas) {
-      int width = getWidth(), height = getHeight();
-      boolean landscape = width >= height;
-      int artWidth = landscape ? width / 2 : width;
-      int artHeight = landscape ? height : Math.min(width, height / 2);
-      int cx = artWidth / 2;
-      int cy = artHeight / 2 + HeaderView.getTopOffset() / 2;
-      int half = Math.min(Screen.dp(66f), Math.min(artWidth, artHeight) / 4);
-      float corner = half * .62f;
-      canvas.drawRoundRect(cx - half, cy - half, cx + half, cy + half, corner, corner, tile);
-      int radius = brand ? half : half / 2;
-      icon.setBounds(cx - radius, cy - radius, cx + radius, cy + radius);
+      int w = getWidth(), h = getHeight();
+      int width = w >= h ? w / 2 : w;
+      int height = w >= h ? h : Math.min(w, h / 2);
+      float unit = Math.min(Screen.dpf(1.12f), Math.min(width / 300f, height / 238f));
+      canvas.save();
+      canvas.translate(width / 2f, height * .56f + HeaderView.getTopOffset() * .4f);
+      canvas.scale(unit, unit);
+      // A conversation in miniature. Geometry stays independent of the user's language.
+      tile.setColor(Theme.getColor(ColorId.background));
+      canvas.drawRoundRect(-115, -79, 65, 9, 24, 24, tile);
+      tile.setColor(Theme.getColor(ColorId.introSection));
+      canvas.drawRoundRect(-92, -52, 40, -45, 4, 4, tile);
+      canvas.drawRoundRect(-92, -33, -2, -26, 4, 4, tile);
+      tile.setColor(Theme.getColor(ColorId.bubbleOut_background));
+      canvas.drawRoundRect(-23, 21, 115, 83, 24, 24, tile);
+      tile.setColor(Theme.getColor(ColorId.bubbleOut_textLink));
+      for (int i = 0; i < 3; i++) canvas.drawCircle(30 + i * 16, 52, 4, tile);
+      tile.setColor(0xff914326);
+      canvas.drawRoundRect(-113, 23, -51, 85, 20, 20, tile);
+      int radius = brand ? 31 : 15;
+      icon.setBounds(-82 - radius, 54 - radius, -82 + radius, 54 + radius);
       icon.draw(canvas);
+      canvas.restore();
     }
   }
 

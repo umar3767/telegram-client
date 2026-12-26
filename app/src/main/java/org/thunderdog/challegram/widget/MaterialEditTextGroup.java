@@ -31,6 +31,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.core.Lang;
@@ -156,7 +157,7 @@ public class MaterialEditTextGroup extends FrameLayoutFix implements View.OnFocu
     editText.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
     editText.setTypeface(Fonts.getRobotoRegular());
     editText.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-    editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f);
+    editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(editText, 17, 1.15f));
     editText.setBackgroundResource(R.drawable.transparent);
     editText.setTextColor(Theme.getColor(textColorId));
     editText.setHintTextColor(Theme.textPlaceholderColor());
@@ -186,7 +187,7 @@ public class MaterialEditTextGroup extends FrameLayoutFix implements View.OnFocu
       hintView.setSingleLine(true);
       hintView.setEllipsize(TextUtils.TruncateAt.END);
       hintView.setTextColor(Theme.textPlaceholderColor());
-      hintView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f);
+      hintView.setTextSize(TypedValue.COMPLEX_UNIT_PX, editText.getTextSize());
       hintView.setPadding(Screen.dp(1.5f), 0, Screen.dp(1.5f), 0);
       hintView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
       hintView.setLayoutParams(params);

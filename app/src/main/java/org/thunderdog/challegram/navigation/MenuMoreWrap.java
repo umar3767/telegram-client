@@ -33,6 +33,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.core.Lang;
 import org.thunderdog.challegram.loader.AvatarReceiver;
@@ -66,12 +67,12 @@ import me.vkryl.core.StringUtils;
 import tgx.td.Td;
 
 public class MenuMoreWrap extends MenuMoreWrapAbstract implements Animated {
-  public static final int ITEM_HEIGHT = 48;
+  public static final int ITEM_HEIGHT = InterfaceStyle.TOUCH;
   public static final int PADDING = 8;
 
   public static final float START_SCALE = .56f;
 
-  public static final long REVEAL_DURATION = 258l;
+  public static final long REVEAL_DURATION = 196L;
   public static final Interpolator REVEAL_INTERPOLATOR = AnimatorUtils.DECELERATE_INTERPOLATOR;
 
   public static final int ANCHOR_MODE_RIGHT = 0;
@@ -121,7 +122,7 @@ public class MenuMoreWrap extends MenuMoreWrapAbstract implements Animated {
     this.themeListeners = themeProvider;
     this.forcedTheme = forcedTheme;
 
-    setMinimumWidth(Screen.dp(196f));
+    setMinimumWidth(Screen.dp(208f));
     Drawable drawable;
     if (forcedTheme != null) {
       drawable = ViewSupport.getDrawableFilter(getContext(), R.drawable.bg_popup_fixed, new PorterDuffColorFilter(forcedTheme.getColor(ColorId.overlayFilling), PorterDuff.Mode.MULTIPLY));
@@ -317,7 +318,7 @@ public class MenuMoreWrap extends MenuMoreWrapAbstract implements Animated {
     if (!StringUtils.isEmpty(menuItem.subtitle)) {
       subtitleTextItem = new NoScrollTextView(getContext());
       subtitleTextItem.setTypeface(Fonts.getRobotoRegular());
-      subtitleTextItem.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11f);
+      subtitleTextItem.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f);
       subtitleTextItem.setText(menuItem.subtitle);
       subtitleTextItem.setGravity(Gravity.BOTTOM | Lang.gravity());
       subtitleTextItem.setSingleLine(true);
@@ -384,7 +385,7 @@ public class MenuMoreWrap extends MenuMoreWrapAbstract implements Animated {
     menuItem.setOnClickListener(listener);
     menuItem.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(ITEM_HEIGHT)));
     menuItem.setPadding(Screen.dp(17f), 0, Screen.dp(17f), 0);
-    menuItem.setCompoundDrawablePadding(Screen.dp(18f));
+    menuItem.setCompoundDrawablePadding(Screen.dp(InterfaceStyle.GUTTER));
     icon = iconRes != 0 ? Drawables.get(getResources(), iconRes) : icon;
     if (icon != null) {
       if (forcedTheme != null) {

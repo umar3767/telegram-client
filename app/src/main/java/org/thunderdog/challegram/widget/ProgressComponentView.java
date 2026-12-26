@@ -71,8 +71,8 @@ public class ProgressComponentView extends View implements FactorAnimator.Target
   }
 
   public void initLarge (float forceFactor) {
-    progress = new ProgressComponent(UI.getContext(getContext()), Screen.dp(18f));
-    progress.setUseLargerPaint(Screen.dp(4f));
+    progress = new ProgressComponent(UI.getContext(getContext()), Screen.dp(16f));
+    progress.setUseLargerPaint(Screen.dp(3f));
     progress.setSlowerDurations();
     progress.setAlpha(forceFactor);
 

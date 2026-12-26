@@ -41,6 +41,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.FillingDrawable;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.charts.LayoutHelper;
@@ -210,13 +211,14 @@ public class SettingHolder extends RecyclerView.ViewHolder {
         return Screen.dp(76f);
       }
       case ListItem.TYPE_HEADER_PADDED: {
-        return Screen.dp(32f) + Screen.dp(4f);
+        return Screen.dp(InterfaceStyle.SECTION) + Screen.dp(4f);
       }
       case ListItem.TYPE_HEADER:
+        return Screen.dp(InterfaceStyle.SECTION);
       case ListItem.TYPE_HEADER_WITH_ACTION:
       case ListItem.TYPE_HEADER_WITH_TEXT_BUTTON:
       case ListItem.TYPE_HEADER_WITH_CHECKBOX: {
-        return Screen.dp(32f);
+        return Screen.dp(InterfaceStyle.TOUCH);
       }
       case ListItem.TYPE_SESSION:
       case ListItem.TYPE_SESSION_WITH_AVATAR: {
@@ -1295,21 +1297,23 @@ public class SettingHolder extends RecyclerView.ViewHolder {
         TextView textView = new CustomEmojiTextView(context, tdlib);
         textView.setGravity(Lang.gravity(Gravity.CENTER_VERTICAL));
         int paddingTop = viewType == ListItem.TYPE_HEADER_MULTILINE ? Screen.dp(6f) : viewType == ListItem.TYPE_HEADER_PADDED ? Screen.dp(4f) : 0;
-        textView.setPadding(Screen.dp(16f), paddingTop, Screen.dp(16f), viewType == ListItem.TYPE_HEADER_MULTILINE ? Screen.dp(6f) : 0);
+        textView.setPadding(Screen.dp(InterfaceStyle.INSET), paddingTop, Screen.dp(InterfaceStyle.INSET), viewType == ListItem.TYPE_HEADER_MULTILINE ? Screen.dp(6f) : 0);
         textView.setSingleLine(viewType != ListItem.TYPE_HEADER_MULTILINE);
         textView.setEllipsize(TextUtils.TruncateAt.END);
         textView.setTextColor(Theme.textAccent2Color());
         if (themeProvider != null) {
           themeProvider.addThemeTextColorListener(textView, ColorId.background_text);
         }
-        textView.setTypeface(Fonts.getRobotoMedium());
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
+        textView.setTypeface(android.graphics.Typeface.SERIF);
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(textView, InterfaceStyle.TITLE, 1.25f));
+        if (android.os.Build.VERSION.SDK_INT >= 28) textView.setAccessibilityHeading(true);
 
         if (viewType == ListItem.TYPE_HEADER_WITH_ACTION) {
           FrameLayoutFix wrapView = new FrameLayoutFix(context);
           textView.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
           wrapView.addView(textView);
 
+          textView.setPaddingRelative(Screen.dp(InterfaceStyle.INSET), paddingTop, Screen.dp(56f), 0);
           ImageView imageView = new ImageView(context);
           imageView.setLayoutParams(FrameLayoutFix.newParams(Screen.dp(52f), ViewGroup.LayoutParams.MATCH_PARENT, isRtl ? Gravity.LEFT : Gravity.RIGHT));
           imageView.setScaleType(ImageView.ScaleType.CENTER);
@@ -1319,7 +1323,7 @@ public class SettingHolder extends RecyclerView.ViewHolder {
           }
           imageView.setOnClickListener(onClickListener);
           wrapView.addView(imageView);
-          wrapView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(32f)));
+          wrapView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(InterfaceStyle.TOUCH)));
           return new SettingHolder(wrapView);
         }
 
@@ -1345,12 +1349,13 @@ public class SettingHolder extends RecyclerView.ViewHolder {
           textButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f);
           textButton.setOnClickListener(onClickListener);
           wrapView.addView(textButton, isRtl ? 0 : 1, LayoutHelper.createLinear(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
-          wrapView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(32f)));
+          wrapView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(InterfaceStyle.TOUCH)));
           return new SettingHolder(wrapView);
         }
 
         if (viewType == ListItem.TYPE_HEADER_WITH_CHECKBOX) {
           textView.setId(android.R.id.text1);
+          textView.setPaddingRelative(Screen.dp(InterfaceStyle.INSET), paddingTop, Screen.dp(56f), 0);
           FrameLayoutFix wrapView = new FrameLayoutFix(context);
           wrapView.addView(textView, FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -1360,12 +1365,12 @@ public class SettingHolder extends RecyclerView.ViewHolder {
             themeProvider.addThemeInvalidateListener(checkBox);
           }
           wrapView.addView(checkBox);
-          wrapView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(32f)));
+          wrapView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(InterfaceStyle.TOUCH)));
           return new SettingHolder(wrapView);
         }
 
-        textView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, viewType == ListItem.TYPE_HEADER_MULTILINE ? ViewGroup.LayoutParams.WRAP_CONTENT : Screen.dp(32f) + paddingTop));
-        adapter.modifyHeaderTextView(textView, Screen.dp(32f), paddingTop);
+        textView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, viewType == ListItem.TYPE_HEADER_MULTILINE ? ViewGroup.LayoutParams.WRAP_CONTENT : Screen.dp(InterfaceStyle.SECTION) + paddingTop));
+        adapter.modifyHeaderTextView(textView, Screen.dp(InterfaceStyle.SECTION), paddingTop);
         return new SettingHolder(textView);
       }
       case ListItem.TYPE_DESCRIPTION:

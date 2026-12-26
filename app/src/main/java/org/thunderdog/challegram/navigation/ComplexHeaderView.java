@@ -704,12 +704,12 @@ public class ComplexHeaderView extends BaseView implements RtlCheckListener, Sti
       trimmedSubtitle = trimmedSubtitleExpanded = null;
     } else {
       TextColorSet colorSet = this::getSubtitleColor;
-      trimmedSubtitle = new Text.Builder(subtitle, getCurrentScaledTextMaxWidth(), Paints.robotoStyleProvider(14), colorSet)
+      trimmedSubtitle = new Text.Builder(subtitle, getCurrentScaledTextMaxWidth(), Paints.robotoStyleProvider(InterfaceStyle.CAPTION), colorSet)
         .singleLine()
         .entities(subtitleEntities, null)
         .build();
       if (trimmedSubtitle.isEllipsized() || (expandedSubtitle != null && !expandedSubtitle.equals(subtitle))) {
-        trimmedSubtitleExpanded = new Text.Builder(expandedSubtitle != null ? expandedSubtitle : subtitle, getExpandedMaxTextWidth(), Paints.robotoStyleProvider(14), colorSet)
+        trimmedSubtitleExpanded = new Text.Builder(expandedSubtitle != null ? expandedSubtitle : subtitle, getExpandedMaxTextWidth(), Paints.robotoStyleProvider(InterfaceStyle.CAPTION), colorSet)
           .singleLine()
           .entities(expandedSubtitle != null ? null /*TODO*/ : subtitleEntities, null)
           .build();
@@ -901,7 +901,7 @@ public class ComplexHeaderView extends BaseView implements RtlCheckListener, Sti
         baseSubtitleTop += Screen.dp(68f) * scaleFactor;
       }
       if (avatarExpandFactor != 0f) {
-        baseTextLeft += (Screen.dp(11f) - baseTextLeft) * avatarExpandFactor;
+        baseTextLeft += (Screen.dp(InterfaceStyle.INSET) - baseTextLeft) * avatarExpandFactor;
 
 
         // baseTitleTop += ((calculateHeaderHeight() - Screen.dp(28f) - (trimmedTitleExpanded != null ? trimmedTitleExpanded.getHeight() + trimmedTitleExpanded.getLineHeight(false) : trimmedTitle != null ? trimmedTitle.getHeight() + trimmedTitle.getLineHeight(false) : 0) * avatarTextScale) + (trimmedSubtitleExpanded != null ? trimmedSubtitleExpanded.getHeight() : trimmedTitle != null ? trimmedTitle.getHeight() : 0) - baseTitleTop) * avatarExpandFactor;
@@ -1283,7 +1283,7 @@ public class ComplexHeaderView extends BaseView implements RtlCheckListener, Sti
       int avail = getCurrentScaledTextMaxWidth();
       if (avail > 0) {
         int width = status.actionIconWidth();
-        trimmedChatAction = new Text.Builder(chatActionText, avail, Paints.robotoStyleProvider(14), this::getTypingColor).lineMarginProvider(width > 0 ? (lineIndex, y, defaultMaxWidth, lineHeight) -> lineIndex == 0 ? width : 0 : null).singleLine().build();
+        trimmedChatAction = new Text.Builder(chatActionText, avail, Paints.robotoStyleProvider(InterfaceStyle.CAPTION), this::getTypingColor).lineMarginProvider(width > 0 ? (lineIndex, y, defaultMaxWidth, lineHeight) -> lineIndex == 0 ? width : 0 : null).singleLine().build();
       } else {
         trimmedChatAction = null;
       }

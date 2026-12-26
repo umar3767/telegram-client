@@ -32,6 +32,7 @@ import android.widget.PopupWindow;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.BaseActivity;
 import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.R;
@@ -580,7 +581,7 @@ public class PopupLayout extends RootFrameLayout implements FactorAnimator.Targe
       try {
         menuAnimator = android.view.ViewAnimationUtils.createCircularReveal(menuWrap, (int) menuWrap.getPivotX(), (int) menuWrap.getPivotY(), menuWrap.getRevealRadius(), 0);
         menuAnimator.setInterpolator(MenuMoreWrap.REVEAL_INTERPOLATOR);
-        menuAnimator.setDuration(MenuMoreWrap.REVEAL_DURATION);
+        menuAnimator.setDuration(InterfaceStyle.motion(MenuMoreWrap.REVEAL_DURATION));
       } catch (Throwable t) {
         Log.w("Cannot create circular reveal", t);
         menuAnimator = null;
@@ -721,7 +722,7 @@ public class PopupLayout extends RootFrameLayout implements FactorAnimator.Targe
               Animator animator = android.view.ViewAnimationUtils.createCircularReveal(menuWrap, newCx, newCy, 0, menuWrap.getRevealRadius());
               animator.addListener(listener);
               animator.setInterpolator(MenuMoreWrap.REVEAL_INTERPOLATOR);
-              animator.setDuration(MenuMoreWrap.REVEAL_DURATION);
+              animator.setDuration(InterfaceStyle.motion(MenuMoreWrap.REVEAL_DURATION));
               animationType = ANIMATION_TYPE_MORE_REVEAL;
               cx = newCx;
               cy = newCy;

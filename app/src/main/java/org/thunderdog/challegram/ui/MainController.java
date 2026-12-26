@@ -383,7 +383,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
     if (useGlobalFilter()) {
       return Lang.getString(getGlobalFilterName(globalFilter));
     }
-    return Lang.getString(R.string.Chats);
+    return displayTabsAtBottom() ? context.getString(R.string.AppName) : Lang.getString(R.string.Chats);
   }
 
   private @Nullable ToggleHeaderView2 toggleHeaderView;
@@ -1470,7 +1470,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
   };
 
   private boolean useGlobalFilter () {
-    return displayTabsAtBottom();
+    return hasFolders() && displayTabsAtBottom();
   }
 
   private @Filter int getSelectedFilter (long pagerItemId) {
@@ -2694,13 +2694,13 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
 
   private void showBottomBar () {
     if (bottomBar != null) {
-      isBottomBarVisible.setValue(true, isFocused());
+      isBottomBarVisible.setValue(true, isFocused() && !Settings.instance().needReduceMotion());
     }
   }
 
   private void hideBottomBar () {
     if (bottomBar != null) {
-      isBottomBarVisible.setValue(false, isFocused());
+      isBottomBarVisible.setValue(false, isFocused() && !Settings.instance().needReduceMotion());
     }
   }
 
@@ -2870,7 +2870,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
   }
 
   private boolean displayTabsAtBottom () {
-    return hasFolders() && !tdlib.settings().displayFoldersAtTop();
+    return !tdlib.settings().displayFoldersAtTop();
   }
 
   private void initPagerSections () {

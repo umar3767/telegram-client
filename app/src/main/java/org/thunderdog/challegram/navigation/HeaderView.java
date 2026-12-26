@@ -43,6 +43,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.component.base.SwitchDrawable;
 import org.thunderdog.challegram.core.Lang;
@@ -914,12 +915,12 @@ public class HeaderView extends FrameLayoutFix implements View.OnClickListener, 
     text.setTag(this);
     text.setMovementMethod(LinkMovementMethod.getInstance());
     text.setHighlightColor(Theme.textLinkHighlightColor());
-    text.setTypeface(Fonts.getRobotoMedium());
+    text.setTypeface(android.graphics.Typeface.SERIF);
     text.setGravity(Gravity.LEFT);
     text.setSingleLine();
     text.setEllipsize(TextUtils.TruncateAt.END);
-    text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21f);
-    text.setLetterSpacing(-.018f);
+    text.setTextSize(TypedValue.COMPLEX_UNIT_PX, InterfaceStyle.typeSize(text, 23, 1.18f));
+    text.setLetterSpacing(-.025f);
     text.setTextColor(0xffffffff);
     text.setLayoutParams(params);
     return text;

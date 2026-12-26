@@ -35,6 +35,7 @@ import androidx.collection.SparseArrayCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.charts.BaseChartView;
 import org.thunderdog.challegram.charts.Chart;
@@ -1839,8 +1840,8 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingHolder> impleme
       case ListItem.TYPE_DESCRIPTION_CENTERED: {
         TextView textView = (TextView) holder.itemView;
         textView.setTextColor(Theme.getColor(item.getTextColorId(viewType == ListItem.TYPE_DESCRIPTION_CENTERED ? ColorId.textLight : ColorId.background_textLight)));
-        int paddingLeft = Screen.dp(16f) + item.getTextPaddingLeft();
-        int paddingRight = Screen.dp(16f) + item.getTextPaddingRight();
+        int paddingLeft = Screen.dp(InterfaceStyle.INSET) + item.getTextPaddingLeft();
+        int paddingRight = Screen.dp(InterfaceStyle.INSET) + item.getTextPaddingRight();
         textView.setText(item.getString());
         if (holder.itemView.getPaddingLeft() != paddingLeft || holder.itemView.getPaddingRight() != paddingRight) {
           holder.itemView.setPadding(paddingLeft, holder.itemView.getPaddingTop(), paddingRight, holder.itemView.getPaddingBottom());
