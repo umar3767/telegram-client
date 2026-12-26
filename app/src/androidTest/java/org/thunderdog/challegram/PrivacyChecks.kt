@@ -109,5 +109,58 @@ object PrivacyChecks {
     }
     check(fired.await(10, TimeUnit.SECONDS) && count.get() == 1)
     test.runOnMainSync { gesture.cancel(); (view.parent as ViewGroup).removeView(view) }
+
+    // Real folder/filter header: its native long-click must not steal the two-second hold.
+    val customCount = AtomicInteger()
+    val shortClicks = AtomicInteger()
+    val legacyLongClicks = AtomicInteger()
+    val customFired = CountDownLatch(1)
+    val customTarget = object : TitleGesture.Target {
+      override fun canOpenPrivateSpace() = true
+      override fun openPrivateSpace() { customCount.incrementAndGet(); customFired.countDown() }
+    }
+    lateinit var custom: org.thunderdog.challegram.navigation.ToggleHeaderView2
+    lateinit var container: android.widget.FrameLayout
+    test.runOnMainSync {
+      container = object : android.widget.FrameLayout(activity) {
+        private val titleGesture = TitleGesture(this)
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+          titleGesture.observe(event, customTarget, custom) || super.dispatchTouchEvent(event)
+      }
+      custom = org.thunderdog.challegram.navigation.ToggleHeaderView2(activity).apply {
+        setTextTop(17f)
+        setTriangleTop(16f)
+        setTitle("Telegram", false)
+        setOnClickListener { shortClicks.incrementAndGet() }
+        setOnLongClickListener { legacyLongClicks.incrementAndGet(); true }
+      }
+      val height = (56 * activity.resources.displayMetrics.density).toInt()
+      container.addView(custom, ViewGroup.LayoutParams(-1, height))
+      activity.addContentView(container, ViewGroup.LayoutParams(-1, height))
+    }
+    test.waitForIdleSync()
+    fun customTouch(action: Int, downTime: Long) {
+      val loc = IntArray(2)
+      custom.getLocationOnScreen(loc)
+      check(custom.titleWidth > 0)
+      val e = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
+        loc[0] + custom.paddingLeft + custom.titleWidth * .5f, loc[1] + custom.height * .5f, 0)
+      check(container.dispatchTouchEvent(e))
+      e.recycle()
+    }
+    test.runOnMainSync {
+      val now = SystemClock.uptimeMillis()
+      customTouch(MotionEvent.ACTION_DOWN, now)
+      customTouch(MotionEvent.ACTION_UP, now)
+    }
+    check(shortClicks.get() == 1 && customCount.get() == 0)
+    val customStart = SystemClock.uptimeMillis()
+    test.runOnMainSync { customTouch(MotionEvent.ACTION_DOWN, customStart) }
+    check(customFired.await(10, TimeUnit.SECONDS))
+    test.runOnMainSync {
+      customTouch(MotionEvent.ACTION_UP, customStart)
+      (container.parent as ViewGroup).removeView(container)
+    }
+    check(customCount.get() == 1 && shortClicks.get() == 1 && legacyLongClicks.get() == 0)
   }
 }

@@ -111,7 +111,8 @@ public class HeaderView extends FrameLayoutFix implements View.OnClickListener, 
     ViewController<?> c = stack != null && !shouldIgnoreTouches() ? stack.getCurrent() : null;
     boolean tracking = privateHold.observe(event,
       c instanceof org.thunderdog.challegram.ui.MainController ? (org.thunderdog.challegram.ui.MainController) c : null, title);
-    return super.dispatchTouchEvent(event) || tracking;
+    // Own the title sequence before the child View can schedule its native long-click.
+    return tracking || super.dispatchTouchEvent(event);
   }
 
   @Override public void onWindowFocusChanged (boolean focus) {
