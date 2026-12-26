@@ -1,0 +1,164 @@
+name: Orvio owner signature
+on:
+  workflow_dispatch:
+  push:
+    branches: [design-refinement]
+    paths: ['.github/orvio-sign-request.md']
+permissions: {}
+concurrency:
+  group: orvio-owner-signature
+  cancel-in-progress: false
+env:
+  BUILD_RUN: '51948583438'
+  BUILD_COMMIT: '19d4085e23949947221c2bb683f14b89c60caeae'
+  APK_SHA256: '20b3236c5b9c25d78e56e9ae47a189bf9725f20227613923ff01455e1438c721'
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/design-refinement'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: orvio-signing
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      # No checkout, Gradle, repository scripts or user-provided commands here.
+      - name: Check the source and digest of the tested APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" |
+            jq -e --arg sha "$BUILD_COMMIT" '.conclusion == "success" and .head_sha == $sha and
+              .event == "push" and .head_branch == "design-refinement" and .path == ".github/workflows/foundation.yml"'
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" -n orvio-candidate -D input
+          shopt -s nullglob
+          apks=(input/*.apk)
+          [[ ${#apks[@]} == 1 ]]
+          mv -- "${apks[0]}" candidate.apk
+          echo "$APK_SHA256  candidate.apk" | sha256sum --check
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          echo "TOOLS=$tools" >> "$GITHUB_ENV"
+          "$tools/apksigner" verify candidate.apk
+          "$tools/aapt2" dump badging candidate.apk > original.txt
+          grep -F "package: name='dev.umar.tgclient' versionCode='1818300'" original.txt
+          ! grep -Eq '^application-(debuggable|testOnly)' original.txt || exit 1
+      - name: Sign with the environment key
+        env:
+          ORVIO_KEYSTORE_B64: ${{ secrets.ORVIO_KEYSTORE_B64 }}
+          ORVIO_STORE_PASSWORD: ${{ secrets.ORVIO_STORE_PASSWORD }}
+          EXPECTED: ${{ vars.ORVIO_CERT_SHA256 }}
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          [[ -n "$ORVIO_KEYSTORE_B64" && -n "$ORVIO_STORE_PASSWORD" && "${EXPECTED//[[:space:]]/}" =~ ^[0-9a-fA-F]{64}$ ]] ||
+            { echo "::error::Check orvio-signing configuration (SIGNING_PHONE.md)"; exit 1; }
+          key=$(mktemp "$RUNNER_TEMP/orvio.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf %s "$ORVIO_KEYSTORE_B64" | base64 -d > "$key"
+          unset ORVIO_KEYSTORE_B64
+          "$TOOLS/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias orvio \
+            --ks-pass env:ORVIO_STORE_PASSWORD --key-pass env:ORVIO_STORE_PASSWORD \
+            --alignment-preserved true --v1-signing-enabled false --v2-signing-enabled true \
+            --v3-signing-enabled true --v4-signing-enabled false --out Orvio-1818.apk candidate.apk
+      - name: Verify certificate, unchanged content and alignment
+        id: verify
+        env:
+          EXPECTED: ${{ vars.ORVIO_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk=Orvio-1818.apk
+          "$TOOLS/apksigner" verify --verbose --print-certs "$apk" > report.txt
+          actual=$(sed -n 's/^.*certificate SHA-256 digest: //p' report.txt | sort -u)
+          expected=${EXPECTED//[[:space:]]/}
+          [[ "$actual" == "${expected,,}" ]]
+          grep -Fx 'Number of signers: 1' report.txt
+          grep -E '^Verified using v[23] scheme .*: true$' report.txt | grep -c true | grep -x 2
+          "$TOOLS/zipalign" -c -P 16 4 "$apk"
+          "$TOOLS/aapt2" dump badging "$apk" > signed.txt
+          cmp original.txt signed.txt
+          python3 - <<'PY'
+          import hashlib, re, zipfile
+          def contents(path):
+              with zipfile.ZipFile(path) as z:
+                  return sorted((f.filename, hashlib.sha256(z.read(f)).digest()) for f in z.infolist()
+                                if not re.fullmatch(r'META-INF/[^/]+\.(?:SF|RSA|DSA|EC|MF)', f.filename, re.I))
+          assert contents("candidate.apk") == contents("Orvio-1818.apk")
+          PY
+          sha256sum "$apk"
+          echo "digest=$(sha256sum "$apk" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-orvio
+          path: Orvio-1818.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+  android15:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.BUILD_COMMIT }}
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: signed-orvio
+      - name: Launch, restart, reinstall with data and relaunch
+        env:
+          ORVIO_SIGNED: 'true'
+        run: bash scripts/emulator-smoke.sh
+  publish:
+    needs: [sign, android15]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: signed-orvio
+      - name: Publish the exact APK that passed Android 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGEST: ${{ needs.sign.outputs.digest }}
+        run: |
+          set -euo pipefail
+          apk=Orvio-1818.apk
+          tag=design-refinement-1818
+          [[ $DIGEST =~ ^[a-f0-9]{64}$ ]]
+          echo "$DIGEST  $apk" | sha256sum -c -
+          gh run download "$BUILD_RUN" -n orvio-screens -D screens
+          zip -qj Orvio-screens.zip screens/*.png
+          cat > notes.md <<NOTES
+          Orvio · неофициальный клиент Telegram на основе Telegram X, GPLv3. Android 7.0+, ARM64 и ARMv7. Экспериментальная сборка без конфигурации Firebase. Возможны ограничения уведомлений.
+
+          Обновлены навигация, экраны входа, список, переписка, настройки и переходы. На снимках использованы тестовые данные.
+
+          **Обновление поверх 1817 невозможно из-за смены сертификата.** Удаление прежней версии стирает локальные данные, включая секретные чаты. Для проверки без удаления используйте другое устройство. Последующие обновления требуют того же постоянного ключа.
+
+          Для входа нужны собственные API ID и API Hash с https://my.telegram.org/apps. Проверены автономный запуск, перезапуск и повторная установка подписанной версии на эмуляторе Android 15. Реальный вход, HyperOS и 120 Гц на Redmi не проверены.
+
+          [Сборка и тесты]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$BUILD_RUN) · [Подпись и запуск]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)
+
+          SHA-256 $DIGEST
+          NOTES
+          if sha=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha 2>/dev/null); then
+            [[ "$sha" == "$BUILD_COMMIT" ]]
+          else
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$BUILD_COMMIT" --silent
+          fi
+          gh release create "$tag" "$apk" Orvio-screens.zip --verify-tag --prerelease \
+            --title 'Orvio · DESIGN REFINEMENT · 1818' --notes-file notes.md
+          curl -fsSL --retry 4 --retry-all-errors "$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/$apk" -o public.apk
+          echo "$DIGEST  public.apk" | sha256sum -c -
