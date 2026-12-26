@@ -12,6 +12,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import androidx.annotation.AnyThread;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -141,6 +142,10 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
     return totalCount() > 0;
   }
 
+  public int visibleCount () {
+    return PrivateChats.restricted(tdlib.account()) ? count(chat -> PrivateChats.visible(tdlib, chat.id)) : totalCount();
+  }
+
   public int totalCount () {
     return Math.max(tdlib.getTotalChatsCount(chatList), count(null));
   }
@@ -183,7 +188,7 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
   public boolean hasUnreadMentions () {
     synchronized (list) {
       for (Entry entry : list) {
-        if (entry.chat.unreadMentionCount > 0)
+        if (PrivateChats.visible(tdlib, entry.chat.id) && entry.chat.unreadMentionCount > 0)
           return true;
       }
       return false;
@@ -193,7 +198,7 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
   public boolean hasUnreadReactions () {
     synchronized (list) {
       for (Entry entry : list) {
-        if (entry.chat.unreadReactionCount > 0)
+        if (PrivateChats.visible(tdlib, entry.chat.id) && entry.chat.unreadReactionCount > 0)
           return true;
       }
       return false;
@@ -203,7 +208,7 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
   public boolean hasScheduledMessages () {
     synchronized (list) {
       for (Entry entry : list) {
-        if (entry.chat.hasScheduledMessages)
+        if (PrivateChats.visible(tdlib, entry.chat.id) && entry.chat.hasScheduledMessages)
           return true;
       }
       return false;
@@ -213,7 +218,7 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
   public boolean hasFailedMessages () {
     synchronized (list) {
       for (Entry entry : list) {
-        if (TD.isFailed(entry.chat.lastMessage))
+        if (PrivateChats.visible(tdlib, entry.chat.id) && TD.isFailed(entry.chat.lastMessage))
           return true;
       }
       return false;
@@ -224,7 +229,7 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
     synchronized (list) {
       int maxDate = 0;
       for (Entry entry : list) {
-        if (entry.chat.lastMessage != null) {
+        if (PrivateChats.visible(tdlib, entry.chat.id) && entry.chat.lastMessage != null) {
           maxDate = Math.max(entry.chat.lastMessage.date, maxDate);
           if (!ChatPosition.isPinned(entry.chat, chatList))
             break;
@@ -245,10 +250,12 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
   public void iterate (RunnableData<TdApi.Chat> callback, int limit, RunnableInt limitExceededCallback) {
     int count = 0;
     synchronized (list) {
+      int visible = count(chat -> PrivateChats.visible(tdlib, chat.id));
       for (Entry entry : list) {
+        if (!PrivateChats.visible(tdlib, entry.chat.id)) continue;
         callback.runWithData(entry.chat);
-        if (++count >= limit && list.size() > 1) {
-          limitExceededCallback.runWithInt(list.size() - count);
+        if (++count >= limit && visible > count) {
+          limitExceededCallback.runWithInt(visible - count);
           break;
         }
       }

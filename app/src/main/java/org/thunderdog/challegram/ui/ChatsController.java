@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -156,7 +157,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
   private ChatFilter filter;
 
   public TdApi.Chat filter (TdApi.Chat chat) {
-    return chat != null && (filter == null || filter.accept(chat)) && ChatPosition.findPosition(chat, chatList()) != null ? chat : null;
+    return chat != null && PrivateChats.visible(tdlib, chat.id) && (filter == null || filter.accept(chat)) && ChatPosition.findPosition(chat, chatList()) != null ? chat : null;
   }
 
   public @Nullable ChatFilter getFilter () {
@@ -693,7 +694,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
                 ChangeFlags.ITEM_MOVED
             )) {
               runOnUiThreadOptional(() -> {
-                adapter.setNeedArchive(chatList.totalCount() > 0);
+                adapter.setNeedArchive(chatList.visibleCount() > 0);
                 scheduleArchiveUpdate(ChatsAdapter.ArchiveUpdate.ALL);
               });
             }
@@ -722,9 +723,9 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
             );
           }
         };
-        adapter.setNeedArchive(archiveList.totalCount() > 0);
+        adapter.setNeedArchive(archiveList.visibleCount() > 0);
         archiveList.subscribeToUpdates(archiveListListener);
-        archiveList.loadAtLeast(null, 3, null);
+        archiveList.loadAtLeast(chat -> PrivateChats.visible(tdlib, chat.id), 3, null);
         tdlib.settings().addUserPreferenceChangeListener(this);
       }
     }
@@ -1333,7 +1334,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
         }
       }
 
-      if (selectedChats.size() < tdlib.getCounter(chatList()).totalChatCount) {
+      if (selectedChats.size() < PrivateChats.counter(tdlib, chatList(), tdlib.getCounter(chatList())).totalChatCount) {
         ids.append(R.id.more_btn_selectAll);
         strings.append(R.string.SelectMore);
         icons.append(R.drawable.baseline_playlist_add_check_24);
@@ -1869,7 +1870,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
       strings.append(R.string.SelectAll);
       icons.append(R.drawable.baseline_playlist_add_check_24);
 
-      if (canMarkAsRead == selectedChats.size() && canMarkAsRead < tdlib.getCounter(chatList()).chatCount) {
+      if (canMarkAsRead == selectedChats.size() && canMarkAsRead < PrivateChats.counter(tdlib, chatList(), tdlib.getCounter(chatList())).chatCount) {
         ids.append(R.id.btn_selectUnread);
         strings.append(R.string.SelectUnread);
         icons.append(Config.ICON_MARK_AS_UNREAD);
@@ -1881,11 +1882,11 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
 
       showOptions(Lang.getString(R.string.SelectMore), ids.get(), strings.get(), null, icons.get(), (v, optionId) -> {
         if (optionId == R.id.btn_selectAll) {
-          selectChats(chat -> true, tdlib.getCounter(chatList()).totalChatCount);
+          selectChats(chat -> true, PrivateChats.counter(tdlib, chatList(), tdlib.getCounter(chatList())).totalChatCount);
         } else if (optionId == R.id.btn_selectUnread) {
-          selectChats(chat -> chat.unreadCount > 0 || chat.isMarkedAsUnread, tdlib.getCounter(chatList()).chatCount);
+          selectChats(chat -> chat.unreadCount > 0 || chat.isMarkedAsUnread, PrivateChats.counter(tdlib, chatList(), tdlib.getCounter(chatList())).chatCount);
         } else if (optionId == R.id.btn_selectMuted) {
-          selectChats(tdlib::chatNeedsMuteIcon, tdlib.getCounter(chatList()).totalChatCount);
+          selectChats(tdlib::chatNeedsMuteIcon, PrivateChats.counter(tdlib, chatList(), tdlib.getCounter(chatList())).totalChatCount);
         }
         return true;
       });
@@ -1946,7 +1947,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
       if (!canSelectChat(parsedChat))
         continue;
       TdApi.Chat chat = filter(parsedChat.getChat());
-      if (chat != null && filter.accept(chat)) {
+      if (chat != null && PrivateChats.visible(tdlib, chat.id) && filter.accept(chat)) {
         if (totalCount > 0) {
           totalCount--;
         }
@@ -2079,7 +2080,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
 
   @Override
   protected boolean filterChatMessageSearchResult (TdApi.Chat chat) {
-    return chat != null && (filter == null || !filter.canFilterMessages() || filter.accept(chat)) && ChatPosition.findPosition(chat, chatList()) != null;
+    return chat != null && PrivateChats.visible(tdlib, chat.id) && (filter == null || !filter.canFilterMessages() || filter.accept(chat)) && ChatPosition.findPosition(chat, chatList()) != null;
   }
 
   @Override
@@ -2177,7 +2178,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
     TGChat chat = v instanceof ChatView ? ((ChatView) v).getChat() : null;
 
     if (chat != null && chat.isArchive()) {
-      if (tdlib.hasUnreadChats(ChatPosition.CHAT_LIST_ARCHIVE)) {
+      if (PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_ARCHIVE, tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE)).chatCount > 0) {
         ids.append(R.id.btn_markChatAsRead);
         strings.append(R.string.ArchiveRead);
         icons.append(Config.ICON_MARK_AS_READ);
@@ -2485,7 +2486,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
       items.add(new ListItem(ListItem.TYPE_SHADOW_TOP));
       items.add(new ListItem(ListItem.TYPE_BUTTON, R.id.btn_editFolder, 0, R.string.EditFolder));
       items.add(new ListItem(ListItem.TYPE_SHADOW_BOTTOM));
-    } else if (archiveList != null && archiveList.totalCount() > 0) {
+    } else if (archiveList != null && archiveList.visibleCount() > 0) {
       items.add(new ListItem(ListItem.TYPE_ICONIZED_EMPTY, R.id.changePhoneText, R.drawable.baseline_archive_96, Lang.getMarkdownString(this, R.string.OpenArchiveHint), false));
       items.add(new ListItem(ListItem.TYPE_SHADOW_TOP));
       items.add(new ListItem(ListItem.TYPE_BUTTON, R.id.btn_archive, 0, R.string.OpenArchive));

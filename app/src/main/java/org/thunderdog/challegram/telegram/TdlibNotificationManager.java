@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
@@ -2120,7 +2121,7 @@ public class TdlibNotificationManager implements UI.StateListener, Passcode.Lock
     } catch (IndexOutOfBoundsException ignored) { }
     if (c instanceof MessagesController && c.isSameTdlib(tdlib)) {
       long activeChatId = ((MessagesController) c).getActiveChatId();
-      if (activeChatId != 0 && update.message.chatId == activeChatId && tdlib.chatNotificationsEnabled(activeChatId)) {
+      if (activeChatId != 0 && PrivateChats.visible(tdlib, activeChatId) && update.message.chatId == activeChatId && tdlib.chatNotificationsEnabled(activeChatId)) {
         TdApi.ChatMemberStatus status = tdlib.chatStatus(update.message.chatId);
         if (status == null || TD.isMember(status)) {
           playIncomingSound();
@@ -2132,6 +2133,7 @@ public class TdlibNotificationManager implements UI.StateListener, Passcode.Lock
   @TdlibThread
   void onUpdateMessageSendSucceeded (TdApi.UpdateMessageSendSucceeded update) {
     TdApi.Message sentMessage = update.message;
+    if (!PrivateChats.visible(tdlib, sentMessage.chatId)) return;
     ViewController<?> c = null;
     try {
       c = UI.getCurrentStackItem();

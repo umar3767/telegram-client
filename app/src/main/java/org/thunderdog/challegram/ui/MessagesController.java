@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
@@ -2308,6 +2309,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
   @Override
   public boolean saveInstanceState (Bundle outState, String keyPrefix) {
+    if (!PrivateChats.visible(tdlib, getChatId())) return false;
     Arguments args = getArguments();
     if (args != null) {
       super.saveInstanceState(outState, keyPrefix);
@@ -2343,6 +2345,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   public boolean restoreInstanceState (Bundle in, String keyPrefix) {
     int constructor = in.getInt(keyPrefix + "type", 0);
     long chatId = in.getLong(keyPrefix + "chat_id", 0);
+    if (!PrivateChats.visible(tdlib, chatId)) return false;
     TdApi.Chat chat = tdlib.chatSync(chatId);
     if (chatId != 0 && chat == null)
       return false;

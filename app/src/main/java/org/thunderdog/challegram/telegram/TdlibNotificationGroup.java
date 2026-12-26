@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -406,10 +407,12 @@ public class TdlibNotificationGroup implements Iterable<TdlibNotification> {
   }
 
   public boolean isHidden () {
+    if (!PrivateChats.visible(tdlib, chatId)) return true;
     return (flags & FLAG_VISIBLE) == 0 && isHidden(maxNotificationId());
   }
 
   public boolean isHidden (int notificationId) {
+    if (!PrivateChats.visible(tdlib, chatId)) return true;
     return hiddenNotificationId != 0 && hiddenNotificationId >= notificationId;
   }
 

@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
+import org.thunderdog.challegram.privacy.PrivateAccess;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.net.Uri;
@@ -2025,6 +2027,7 @@ public class TdlibUi extends Handler {
   }
 
   public void openChat (final TdlibDelegate context, final @NonNull TdApi.Chat chatFinal, final @Nullable ChatOpenParameters params) {
+    if (!PrivateAccess.allowed(tdlib, chatFinal.id)) return;
     if (params != null && params.highlightMessageId != null) {
       params.highlightMessageId = new MessageId(chatFinal.id, params.highlightMessageId.getMessageId(), params.highlightMessageId.getOtherMessageIds());
     }
@@ -2333,6 +2336,7 @@ public class TdlibUi extends Handler {
   }
 
   public void openChatProfile (final TdlibDelegate context, final @NonNull TdApi.Chat chat, final @Nullable ThreadInfo threadInfo, final @Nullable UrlOpenParameters openParameters) {
+    if (!PrivateAccess.allowed(tdlib, chat.id)) return;
     if (TdlibManager.inBackgroundThread()) {
       tdlib.runOnUiThread(() -> openChatProfile(context, chat, threadInfo, openParameters));
       return;
@@ -5157,7 +5161,7 @@ public class TdlibUi extends Handler {
   }
 
   public void showArchiveOptions (ViewController<?> context, TdlibChatList archive) {
-    boolean needMarkAsRead = tdlib.hasUnreadChats(ChatPosition.CHAT_LIST_ARCHIVE);
+    boolean needMarkAsRead = PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_ARCHIVE, tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE)).chatCount > 0;
     final int size = needMarkAsRead ? 2 : 1;
 
     IntList ids = new IntList(size);
@@ -5181,7 +5185,7 @@ public class TdlibUi extends Handler {
       strings.append(R.string.ArchiveHide);
     }
 
-    context.showOptions(Lang.pluralBold(R.string.xArchivedChats, archive.totalCount()), ids.get(), strings.get(), null, icons.get(), (v, optionId) -> {
+    context.showOptions(Lang.pluralBold(R.string.xArchivedChats, archive.visibleCount()), ids.get(), strings.get(), null, icons.get(), (v, optionId) -> {
       if (optionId == R.id.btn_markChatAsRead) {
         tdlib.readAllChats(new TdApi.ChatListArchive(), readCount -> UI.showToast(Lang.plural(R.string.ReadAllChatsDone, readCount), Toast.LENGTH_SHORT));
       } else if (optionId == R.id.btn_pinUnpinChat) {
@@ -5214,6 +5218,12 @@ public class TdlibUi extends Handler {
     IntList colors = new IntList(size);
     IntList icons = new IntList(size);
 
+    if (context instanceof org.thunderdog.challegram.ui.ChatsController && PrivateChats.visible(tdlib, chatId)) {
+      ids.append(R.id.btn_privateSpace);
+      strings.append("В приватные чаты");
+      colors.append(ViewController.OptionColor.NORMAL);
+      icons.append(R.drawable.baseline_lock_24);
+    }
     if (canSelect && onSelect != null) {
       ids.append(R.id.btn_selectChat);
       strings.append(isSelected ? R.string.Unselect : R.string.Select);
@@ -5318,6 +5328,7 @@ public class TdlibUi extends Handler {
     }
 
     context.showOptions(chatName, ids.get(), strings.get(), colors.get(), icons.get(), (itemView, id) -> {
+      if (id == R.id.btn_privateSpace) { PrivateAccess.move(context, chatId, true); return true; }
       if (id == R.id.btn_selectChat) {
         onSelect.run();
         return true;
@@ -5771,6 +5782,11 @@ public class TdlibUi extends Handler {
     }
     final TdApi.ChatPosition position = ChatPosition.findPosition(chat, chatList);
     final boolean hasSelect = canSelect && onSelect != null;
+    if (allowInteractions && context instanceof org.thunderdog.challegram.ui.ChatsController && PrivateChats.visible(tdlib, chatId)) {
+      ids.append(R.id.btn_privateSpace);
+      strings.append("В приватные чаты");
+      icons.append(R.drawable.baseline_lock_24);
+    }
     if (allowInteractions) {
       if (tdlib.chatAvailable(chat)) {
         long userId = TD.getUserId(chat);
@@ -5829,6 +5845,7 @@ public class TdlibUi extends Handler {
     return new ForceTouchView.ActionListener() {
       @Override
       public void onForceTouchAction (ForceTouchView.ForceTouchContext c, int actionId, Object arg) {
+        if (actionId == R.id.btn_privateSpace) return;
         if (actionId == R.id.btn_selectChat) {
           onSelect.run();
         } else {
@@ -5837,7 +5854,9 @@ public class TdlibUi extends Handler {
       }
 
       @Override
-      public void onAfterForceTouchAction (ForceTouchView.ForceTouchContext c, int actionId, Object arg) { }
+      public void onAfterForceTouchAction (ForceTouchView.ForceTouchContext c, int actionId, Object arg) {
+        if (actionId == R.id.btn_privateSpace) PrivateAccess.move(context, chatId, true);
+      }
     };
   }
 

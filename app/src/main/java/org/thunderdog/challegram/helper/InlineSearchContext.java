@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.helper;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.location.Location;
 import android.os.SystemClock;
 import android.text.Spanned;
@@ -1036,6 +1037,7 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
                   List<TdApi.Chat> chats = tdlib.chats(chatIds);
                   inlineBotResults.ensureCapacity(chats.size());
                   for (TdApi.Chat chat : chats) {
+                    if (!PrivateChats.visible(tdlib, chat.id)) continue;
                     TdApi.User user = tdlib.chatUser(chat);
                     if (user != null) {
                       inlineBotResults.add(new InlineResultMention(context, tdlib, user, true));
@@ -1052,6 +1054,7 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
                   ArrayList<TdApi.User> users = tdlib.cache().users(userIds);
                   inlineBotResults.ensureCapacity(userIds.length);
                   for (TdApi.User user : users) {
+                    if (!PrivateChats.visible(tdlib, tgx.td.ChatId.fromUserId(user.id))) continue;
                     inlineBotResults.add(new InlineResultMention(context, tdlib, user, true));
                   }
                   break;
@@ -1118,6 +1121,7 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
               ArrayList<TdApi.User> users = tdlib.cache().users(userIds);
               addedResults.ensureCapacity(userIds.length);
               for (TdApi.User user : users) {
+                if (!PrivateChats.visible(tdlib, tgx.td.ChatId.fromUserId(user.id))) continue;
                 if (/*InlineResultMention.matchesPrefix(user, prefix, true) &&*/ indexOfMention(inlineBotsLocal, user.id) == -1) {
                   InlineResultMention mention = new InlineResultMention(context, tdlib, user, false);
                   mention.setTarget(startIndex, endIndex);

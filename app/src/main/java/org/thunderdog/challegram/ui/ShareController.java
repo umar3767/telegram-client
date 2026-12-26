@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.animation.Animator;
 import android.content.Context;
 import android.content.Intent;
@@ -986,6 +987,7 @@ public class ShareController extends TelegramViewController<ShareController.Args
 
   @Override
   public boolean accept (TdApi.Chat chat) {
+    if (!PrivateChats.visible(tdlib, chat.id)) return false;
     if (tdlib.chatAvailable(chat)) {
       Tdlib.RestrictionStatus restrictionStatus = tdlib.getRestrictionStatus(chat, RightId.SEND_BASIC_MESSAGES);
       return restrictionStatus == null || !restrictionStatus.isGlobal() || tdlib.canSendSendSomeMedia(chat, true);
@@ -1487,7 +1489,7 @@ public class ShareController extends TelegramViewController<ShareController.Args
           }
           index++;
         }
-        if (currentSize == 0 && TD.isChatListMain(chatList)) {
+        if (currentSize == 0 && TD.isChatListMain(chatList) && PrivateChats.visible(tdlib, tdlib.selfChatId())) {
           TdApi.Chat selfChat = tdlib.selfChat();
           if (selfChat != null && !ChatPosition.isPinned(selfChat, chatList)) {
             TdlibChatListSlice.Entry entry = new TdlibChatListSlice.Entry(selfChat, chatList, ChatPosition.findPosition(selfChat, chatList), true);
@@ -1646,6 +1648,7 @@ public class ShareController extends TelegramViewController<ShareController.Args
 
   @Override
   protected boolean canSelectFoundChat (TGFoundChat chat) {
+    if (!PrivateChats.visible(tdlib, chat.getAnyId())) return false;
     return true;
   }
 
@@ -1697,6 +1700,7 @@ public class ShareController extends TelegramViewController<ShareController.Args
 
   @Override
   protected boolean onFoundChatClick (View view, TGFoundChat chat) {
+    if (!PrivateChats.visible(tdlib, chat.getAnyId())) return false;
     if (chat.getId() == 0) {
       chat = new TGFoundChat(tdlib, chat.getList(), chat.getAnyId(), false);
     }
@@ -1967,6 +1971,7 @@ public class ShareController extends TelegramViewController<ShareController.Args
   private final LongSet lockedChatIds = new LongSet();
 
   private boolean toggleCheckedImpl (View view, TGFoundChat chat, @Nullable RunnableBool after, boolean performAsyncChecks) {
+    if (!PrivateChats.visible(tdlib, chat.getAnyId())) return false;
     long chatId = chat.getAnyId();
     if (lockedChatIds.has(chatId)) {
       return false;
@@ -3361,6 +3366,9 @@ public class ShareController extends TelegramViewController<ShareController.Args
   }
 
   private void sendMessages (boolean forceGoToChat, boolean isSingleTap, @Nullable TdApi.MessageSendOptions finalSendOptions, boolean reloadProperties) {
+    for (int i = 0; i < selectedChatIds.size(); i++) {
+      if (!PrivateChats.visible(tdlib, selectedChatIds.get(i))) return;
+    }
     if (selectedChats.size() == 0 || isSent) {
       return;
     }

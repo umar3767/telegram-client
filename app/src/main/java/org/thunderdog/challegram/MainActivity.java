@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram;
 
+import org.thunderdog.challegram.privacy.PrivateAccess;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -297,6 +298,7 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
       lastAccountSwitchTask = null;
     }
 
+    PrivateAccess.lock(this);
     this.account = newAccount;
     setTdlib(newAccount.tdlib());
     // tdlib.contacts().makeSilentPermissionCheck(this);
@@ -355,6 +357,10 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
 
   private void processAuthorizationStateChange (TdlibAccount account, TdApi.AuthorizationState authorizationState, @Tdlib.Status int status) {
     ViewController<?> current = navigation.isEmpty() ? null : navigation.getStack().getCurrent();
+    if (status != Tdlib.Status.READY && this.account.id == account.id && PrivateAccess.secure(this)) {
+      PrivateAccess.lock(this);
+      current = navigation.getCurrentStackItem();
+    }
     boolean currentScreenBelongsToTargetAccount = current != null && current.isSameAccount(account);
     if (this.account.id != account.id) {
       if (navigation.isEmpty() || !currentScreenBelongsToTargetAccount) {
@@ -711,6 +717,7 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
 
   @Override
   protected void onNewIntent (Intent intent) {
+    PrivateAccess.lock(this);
     super.onNewIntent(intent);
     String action = intent != null ? intent.getAction() : null;
     if (!StringUtils.isEmpty(action)) {
@@ -1110,6 +1117,7 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
 
   @Override
   public void onSaveInstanceState (Bundle outState) {
+    if (PrivateAccess.secure(this)) { super.onSaveInstanceState(outState); return; }
     if (outState == null) {
       super.onSaveInstanceState(null);
       return;
@@ -1467,8 +1475,17 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
     }
   }
 
+  @Override public boolean dispatchTouchEvent (android.view.MotionEvent event) {
+    if (event.getPointerCount() > 1 && navigation != null && navigation.getHeaderView() != null) {
+      navigation.getHeaderView().cancelPrivateHold();
+    }
+    return super.dispatchTouchEvent(event);
+  }
+
   @Override
   public void onPause () {
+    if (navigation != null && navigation.getHeaderView() != null) navigation.getHeaderView().cancelPrivateHold();
+    PrivateAccess.lock(this);
     super.onPause();
     Log.i("MainActivity.onPause");
     /*if (BuildConfig.DEBUG && Settings.instance().getNewSetting(Settings.SETTING_FLAG_FOREGROUND_SERVICE_ENABLED)) {

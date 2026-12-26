@@ -1,0 +1,6 @@
+<resources>
+  <string name="space_notice">%1$sЧаты скрыты только в этом клиенте. Другие устройства по-прежнему получают сообщения. %2$s</string>
+  <string name="space_no_pin">"Без PIN вход свободный. "</string>
+  <string name="space_add">Чтобы добавить чат, удерживайте его в общем списке.</string>
+  <string name="space_restore">Удерживайте чат, чтобы вернуть его в общий список.</string>
+</resources>

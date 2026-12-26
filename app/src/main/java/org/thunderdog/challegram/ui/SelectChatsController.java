@@ -222,7 +222,7 @@ public class SelectChatsController extends RecyclerViewController<SelectChatsCon
       }
     }
     for (long selectedChatId : selectedChatIds) {
-      if (hasBubbles()) {
+      if (hasBubbles() && org.thunderdog.challegram.privacy.PrivateChats.visible(tdlib, selectedChatId)) {
         bubbles.add(chatBubble(selectedChatId));
       }
       if (ChatId.isSecret(selectedChatId)) {

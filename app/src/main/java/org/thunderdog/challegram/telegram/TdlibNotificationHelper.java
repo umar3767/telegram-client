@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Context;
 import android.os.Build;
 
@@ -279,6 +280,7 @@ public class TdlibNotificationHelper implements Iterable<TdlibNotificationGroup>
   }
 
   private void onGroupChanged (TdlibNotificationGroup group, boolean needNotification, long notificationSettingsChatId, @Nullable TdlibNotification edited) {
+    if (!PrivateChats.visible(tdlib, group.getChatId())) { hideNotificationGroup(group); return; }
     if (!needNotification && group.isHidden()) {
       if (edited != null) {
         edited.markAsEdited(true);
@@ -396,7 +398,7 @@ public class TdlibNotificationHelper implements Iterable<TdlibNotificationGroup>
     ArrayList<TdlibNotification> notifications = null;
     if (onlyVisible) {
       for (TdlibNotificationGroup group : this) {
-        if (group.matchesCategory(category)) {
+        if (group.matchesCategory(category) && PrivateChats.visible(tdlib, group.getChatId())) {
           if (notifications == null)
             notifications = new ArrayList<>(groups.size());
           notifications.add(group.lastNotification());
@@ -405,7 +407,7 @@ public class TdlibNotificationHelper implements Iterable<TdlibNotificationGroup>
     } else if (!groups.isEmpty()) {
       notifications = new ArrayList<>(groups.size());
       for (TdlibNotificationGroup group : groups.values()) {
-        if (group.matchesCategory(category)) {
+        if (group.matchesCategory(category) && PrivateChats.visible(tdlib, group.getChatId())) {
           notifications.add(group.lastNotification());
         }
       }
@@ -588,6 +590,18 @@ public class TdlibNotificationHelper implements Iterable<TdlibNotificationGroup>
   }
 
   public void rebuildChat (long specificChatId) {
+    if (!PrivateChats.visible(tdlib, specificChatId)) {
+      if (android.os.Build.VERSION.SDK_INT >= 30) {
+        String shortcut = "tgx_ns_" + tdlib.id() + "_" + tdlib.settings().getLocalChatId(specificChatId);
+        try {
+          androidx.core.content.pm.ShortcutManagerCompat.removeLongLivedShortcuts(AppContext.get(), Collections.singletonList(shortcut));
+        } catch (RuntimeException ignored) { /* OEM shortcut service may be unavailable. */ }
+      }
+      for (TdlibNotificationGroup group : groups.values()) {
+        if (group.getChatId() == specificChatId) hideNotificationGroup(group);
+      }
+      return;
+    }
     rebuild(null, specificChatId, 0);
   }
 

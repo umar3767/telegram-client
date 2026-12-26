@@ -22,6 +22,7 @@ object ApiSession {
     BaseApplication.scope.launch {
       try {
         current = withContext(Dispatchers.IO) {
+          org.thunderdog.challegram.privacy.PrivateVault.load(context)
           vault = ApiVault(context)
           vault.read()
         }

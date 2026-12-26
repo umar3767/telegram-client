@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -1062,6 +1063,7 @@ public class ContactsController extends TelegramViewController<ContactsControlle
   // Data Updates
 
   private void updateUser (TdApi.User user) {
+    if (!PrivateChats.visible(tdlib, tgx.td.ChatId.fromUserId(user.id))) return;
     if (adapter != null) {
       int i = adapter.indexOfUser(user.id);
       if (i != -1) {
@@ -1284,9 +1286,10 @@ public class ContactsController extends TelegramViewController<ContactsControlle
             case TdApi.Users.CONSTRUCTOR: {
               long[] userIds = ((TdApi.Users) object).userIds;
               ArrayList<TdApi.User> rawUsers = tdlib.cache().users(userIds);
+              rawUsers.removeIf(user -> !PrivateChats.visible(tdlib, tgx.td.ChatId.fromUserId(user.id)));
               Collections.sort(rawUsers, this);
 
-              users = new TGUser[userIds.length];
+              users = new TGUser[rawUsers.size()];
               if (users.length > 0) {
                 int i = 0;
                 for (TdApi.User user : rawUsers) {

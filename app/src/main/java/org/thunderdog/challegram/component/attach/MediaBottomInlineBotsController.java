@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.component.attach;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Context;
 import android.view.View;
 
@@ -116,6 +117,7 @@ public class MediaBottomInlineBotsController extends MediaBottomBaseController<V
         final List<TGUser> users = new ArrayList<>(chatIds.length);
         final List<TdApi.Chat> chats = tdlib.chats(chatIds);
         for (TdApi.Chat chat : chats) {
+          if (!PrivateChats.visible(tdlib, chat.id)) continue;
           TdApi.User user = tdlib.chatUser(chat);
           if (user != null) {
             users.add(TGUser.createWithUsername(tdlib, user));
@@ -139,6 +141,7 @@ public class MediaBottomInlineBotsController extends MediaBottomBaseController<V
         final ArrayList<TdApi.User> users = tdlib.cache().users(userIds);
         final ArrayList<TGUser> parsedUsers = new ArrayList<>(userIds.length);
         for (TdApi.User user : users) {
+          if (!PrivateChats.visible(tdlib, tgx.td.ChatId.fromUserId(user.id))) continue;
           parsedUsers.add(TGUser.createWithUsername(tdlib, user));
         }
         runOnUiThread(() -> displayBots(parsedUsers));

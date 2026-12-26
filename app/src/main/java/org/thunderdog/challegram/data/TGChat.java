@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.data;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.view.Gravity;
 import android.view.View;
 
@@ -388,7 +389,7 @@ public class TGChat implements TdlibStatusManager.HelperTarget, ContentPreview.R
 
   private int getTotalUnreadCount () {
     if (isArchive()) {
-      TdlibCounter counter = tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE);
+      TdlibCounter counter = PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_ARCHIVE, tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE));
       int unreadCount = counter.chatCount;
       int markedAsUnreadCount = counter.markedAsUnreadCount;
       unreadCount -= markedAsUnreadCount;
@@ -873,7 +874,7 @@ public class TGChat implements TdlibStatusManager.HelperTarget, ContentPreview.R
 
   public boolean notificationsEnabled () {
     if (isArchive()) {
-      TdlibCounter counter = tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE);
+      TdlibCounter counter = PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_ARCHIVE, tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE));
       return counter.chatUnmutedCount > 0;
     } else {
       return tdlib.chatNotificationsEnabled(chat);
@@ -1329,7 +1330,7 @@ public class TGChat implements TdlibStatusManager.HelperTarget, ContentPreview.R
         b.append(Lang.plural(R.string.xOtherChatTitles, remainingCount));
       });
       if (b.length() == 0) {
-        b.append(Lang.pluralBold(R.string.xChats, archive.totalCount()));
+        b.append(Lang.pluralBold(R.string.xChats, archive.visibleCount()));
       }
       setTextValue(b.toString(), !entities.isEmpty() ? entities.toArray(new TextEntity[0]) : null, false);
       setPrefix();

@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ContentResolver;
@@ -162,7 +163,7 @@ import tgx.td.ChatPosition;
 import tgx.td.Td;
 import tgx.td.TdConstants;
 
-public class MainController extends ViewPagerController<Void> implements Menu, MoreDelegate, OverlayButtonWrap.Callback, TdlibOptionListener, AppUpdater.Listener, ChatFoldersListener, GlobalCountersListener, Settings.ChatFolderSettingsListener {
+public class MainController extends ViewPagerController<Void> implements org.thunderdog.challegram.privacy.TitleGesture.Target, Menu, MoreDelegate, OverlayButtonWrap.Callback, TdlibOptionListener, AppUpdater.Listener, ChatFoldersListener, GlobalCountersListener, Settings.ChatFolderSettingsListener {
   private static final long MAIN_PAGER_ITEM_ID = Long.MIN_VALUE;
   private static final long ARCHIVE_PAGER_ITEM_ID = Long.MIN_VALUE + 1;
   private static final long INVALID_PAGER_ITEM_ID = Long.MAX_VALUE;
@@ -381,9 +382,20 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
   @Override
   public CharSequence getName () {
     if (useGlobalFilter()) {
-      return Lang.getString(getGlobalFilterName(globalFilter));
+      return globalFilter == FILTER_NONE ? "Telegram" : Lang.getString(getGlobalFilterName(globalFilter));
     }
-    return displayTabsAtBottom() ? context.getString(R.string.AppName) : Lang.getString(R.string.Chats);
+    return displayTabsAtBottom() ? "Telegram" : Lang.getString(R.string.Chats);
+  }
+
+  @Override public void openPrivateSpace () {
+    org.thunderdog.challegram.privacy.PrivateAccess.enter(this);
+  }
+
+  @Override public boolean canOpenPrivateSpace () {
+    return isFocused() && !isDestroyed() && !inSearchMode() && !inSelectMode() &&
+      displayTabsAtBottom() && (!useGlobalFilter() || globalFilter == FILTER_NONE) &&
+      getCurrentPagerItem() instanceof ChatsController && !context.navigation().isAnimating() &&
+      context.navigation().getCurrentStackItem() == this;
   }
 
   private @Nullable ToggleHeaderView2 toggleHeaderView;
@@ -399,7 +411,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
           toggleHeaderView.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.dp(56f), Gravity.TOP, Screen.dp(56f), 0, Screen.dp(68f), 0));
           toggleHeaderView.setOnClickListener(v -> showGlobalFilter());
           toggleHeaderView.setOnLongClickListener(v -> applyGlobalFilter(FILTER_NONE));
-          toggleHeaderView.setTitle(Lang.getString(getGlobalFilterName(globalFilter)), /* animated */ false);
+          toggleHeaderView.setTitle(globalFilter == FILTER_NONE ? "Telegram" : Lang.getString(getGlobalFilterName(globalFilter)), /* animated */ false);
           toggleHeaderView.setColorSet(new ToggleHeaderView2.ColorSet() {
             @Override
             public int titleColor () {
@@ -779,6 +791,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
 
   @Override
   public void onBlur () {
+    if (context.navigation().getHeaderView() != null) context.navigation().getHeaderView().cancelPrivateHold();
     super.onBlur();
     if (composeWrap != null) {
       composeWrap.close();
@@ -3040,6 +3053,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
   }
 
   public static void updateCounter (Tdlib tdlib, TdApi.ChatList chatList, Counter target, TdlibCounter counter, boolean animated) {
+    counter = PrivateChats.counter(tdlib, chatList, counter);
     int mutedCount, unmutedCount;
     int badgeFlags = tdlib.settings().getChatFolderBadgeFlags();
     boolean countMessages = BitwiseUtils.hasFlag(badgeFlags, Settings.BADGE_FLAG_MESSAGES);
@@ -3051,7 +3065,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
       unmutedCount = Math.max(0, counter.chatUnmutedCount);
     }
     if (BitwiseUtils.hasFlag(badgeFlags, Settings.BADGE_FLAG_ARCHIVED) && chatList.getConstructor() == TdApi.ChatListMain.CONSTRUCTOR) {
-      TdlibCounter archiveCounter = tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE);
+      TdlibCounter archiveCounter = PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_ARCHIVE, tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE));
       if (countMessages) {
         mutedCount += Math.max(0, archiveCounter.messageCount);
         unmutedCount += Math.max(0, archiveCounter.messageUnmutedCount);
@@ -3284,7 +3298,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
     cancelPendingFilter();
     setNeedArchive(false);
     if (toggleHeaderView != null) {
-      String title = Lang.getString(getGlobalFilterName(filterToApply));
+      String title = filterToApply == FILTER_NONE ? "Telegram" : Lang.getString(getGlobalFilterName(filterToApply));
       toggleHeaderView.setTitle(title, /* animated */ isFocused());
     }
     int itemCount = getPagerItemCount();

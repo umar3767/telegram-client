@@ -12,6 +12,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
@@ -77,7 +78,9 @@ public final class TdlibChatListSlice implements Destroyable {
   TdlibChatListSlice (Tdlib tdlib, TdlibChatList chatList, Filter<TdApi.Chat> filter, boolean keepPositions, @Nullable Modifier modifier) {
     this.tdlib = tdlib;
     this.sourceList = chatList;
-    this.filter = filter;
+    this.filter = PrivateChats.restricted(tdlib.account())
+      ? chat -> PrivateChats.visible(tdlib, chat.id) && (filter == null || filter.accept(chat))
+      : filter;
     this.keepPositions = keepPositions;
     this.haveCustomModifications = keepPositions;
     this.modifier = modifier;
@@ -386,6 +389,7 @@ public final class TdlibChatListSlice implements Destroyable {
   }
 
   public void bringToTop (long chatId, @Nullable Future<TdApi.Function<?>> createFunction, @Nullable Runnable after) {
+    if (!PrivateChats.visible(tdlib, chatId)) return;
     if (this.listener == null)
       throw new IllegalStateException();
     tdlib.chat(chatId, createFunction, chat -> {

@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.privacy.TitleGesture;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -102,6 +103,21 @@ public class HeaderView extends FrameLayoutFix implements View.OnClickListener, 
   private BackHeaderButton backButton;
 
   private View title;
+  private final TitleGesture privateHold = new TitleGesture(this);
+
+  public void cancelPrivateHold () { privateHold.cancel(); }
+
+  @Override public boolean dispatchTouchEvent (MotionEvent event) {
+    ViewController<?> c = stack != null && !shouldIgnoreTouches() ? stack.getCurrent() : null;
+    boolean tracking = privateHold.observe(event,
+      c instanceof org.thunderdog.challegram.ui.MainController ? (org.thunderdog.challegram.ui.MainController) c : null, title);
+    return super.dispatchTouchEvent(event) || tracking;
+  }
+
+  @Override public void onWindowFocusChanged (boolean focus) {
+    if (!focus) privateHold.cancel();
+    super.onWindowFocusChanged(focus);
+  }
   private View preview;
   private ViewController<?> previewItem, baseItem;
 

@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.component.dialogs;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -503,9 +504,10 @@ public class SearchManager {
     final boolean noChannels = (searchFlags & FLAG_NO_CHANNELS) != 0;
     final boolean noGroups = (searchFlags & FLAG_NO_GROUPS) != 0;
     final boolean needCustomFilter = (searchFlags & FLAG_CUSTOM_FILTER) != 0 && listener != null;
-    if (excludeChatIds != null || isFiltered(searchFlags)) {
+    if (PrivateChats.restricted(tdlib.account()) || excludeChatIds != null || isFiltered(searchFlags)) {
       int count = 0;
       for (TdApi.Chat chat : chats) {
+        if (!PrivateChats.visible(tdlib, chat.id)) continue;
         if (excludeChatIds != null && ArrayUtils.indexOf(excludeChatIds, chat.id) != -1) {
           continue;
         }
@@ -583,7 +585,7 @@ public class SearchManager {
             foundChats = new ArrayList<>(chatIds.length);
             final long selfUserId = tdlib.myUserId();
             final long selfChatId = ChatId.fromUserId(selfUserId);
-            if (selfChatId != 0 && !StringUtils.isEmpty(query) && state[1] == 0) {
+            if (selfChatId != 0 && PrivateChats.visible(tdlib, selfChatId) && !StringUtils.isEmpty(query) && state[1] == 0) {
               state[1] = 1;
               if (foundChatIds.indexOf(selfChatId) == -1) {
                 String savedMessagesStr = Lang.lowercase(Lang.getString(R.string.SavedMessages));
@@ -617,7 +619,7 @@ public class SearchManager {
             ArrayList<TdApi.User> users = tdlib.cache().users(userIds);
             foundChats = new ArrayList<>(userIds.length);
             for (TdApi.User user : users) {
-              if (user != null && foundChatIds.indexOf(ChatId.fromUserId(user.id)) == -1) {
+              if (user != null && PrivateChats.visible(tdlib, ChatId.fromUserId(user.id)) && foundChatIds.indexOf(ChatId.fromUserId(user.id)) == -1) {
                 foundChats.add(new TGFoundChat(tdlib, user, query, false));
               }
             }
@@ -741,6 +743,7 @@ public class SearchManager {
   }
 
   private void addRecentlyFoundChat (@Nullable TGFoundChat chat, boolean allowAwaitingPool) {
+    if (chat != null && !PrivateChats.visible(tdlib, chat.getAnyId())) return;
     if (isOpen) {
       if (chat != null) {
         awaitingFoundChats.add(chat);
@@ -1009,6 +1012,7 @@ public class SearchManager {
             List<TGFoundMessage> foundMessageList = new ArrayList<>(foundMessages.messages.length);
             TdApi.Chat chat = null;
             for (TdApi.Message message : foundMessages.messages) {
+              if (!PrivateChats.visible(tdlib, message.chatId)) continue;
               if (chat == null || chat.id != message.chatId)
                 chat = tdlib.chat(message.chatId);
               if (listener.filterMessageSearchResultSource(chat)) {

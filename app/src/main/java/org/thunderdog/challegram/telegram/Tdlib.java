@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
@@ -1853,6 +1854,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   public void readAllChats (@NonNull TdApi.ChatList chatList, @Nullable RunnableInt after) {
     AtomicInteger readChatsCount = new AtomicInteger(0);
     getAllChats(chatList, chat -> {
+      if (!PrivateChats.visible(this, chat.id)) return;
       boolean read = false;
       if (chat.unreadCount != 0 && chat.lastMessage != null) {
         readMessages(chat.id, new long[] {chat.lastMessage.id}, new TdApi.MessageSourceChatList());

@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.privacy.PrivateAccess;
 import org.thunderdog.challegram.tool.InterfaceStyle;
 
 import android.animation.Animator;
@@ -500,6 +501,7 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
   }
 
   public final void setController (ViewController<?> controller) {
+    if (controller != null && controller.getChatId() != 0 && !PrivateAccess.allowed(controller.tdlib(), controller.getChatId())) return;
     if (!isAnimating && controller != null) {
       if (getStack().isEmpty()) {
         initController(controller);
@@ -514,6 +516,7 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
   }
 
   public void setControllerAnimated (ViewController<?> controller, boolean asForward, boolean saveFirst) {
+    if (controller != null && controller.getChatId() != 0 && !PrivateAccess.allowed(controller.tdlib(), controller.getChatId())) return;
     if (controller != null) {
       clearStackLock();
       if (getStack().isEmpty()) {
@@ -594,6 +597,7 @@ public class NavigationController implements Future<View>, ThemeChangeListener, 
   }
 
   public final boolean navigateTo (ViewController<?> controller) {
+    if (controller != null && controller.getChatId() != 0 && !PrivateAccess.allowed(controller.tdlib(), controller.getChatId())) return false;
     if (!isAnimating && getStackSize() > 0 && controller != null && !isCurrentControllerAnimating()) {
       isAnimating = true;
       UI.getContext(context).notifyBackPressAvailabilityChanged();

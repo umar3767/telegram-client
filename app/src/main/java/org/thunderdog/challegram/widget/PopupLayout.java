@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.widget;
 
+import org.thunderdog.challegram.privacy.PrivateAccess;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
@@ -617,6 +618,7 @@ public class PopupLayout extends RootFrameLayout implements FactorAnimator.Targe
   }
 
   public boolean shouldDisallowScreenshots () {
+    if (PrivateAccess.secure(UI.getContext(getContext()))) return true;
     ViewController<?> c = boundController;
     if (c != null && c.shouldDisallowScreenshots()) {
       return true;

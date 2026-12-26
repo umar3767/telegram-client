@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Context;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -444,7 +445,7 @@ public class CallListController extends RecyclerViewController<Void> implements
     if (StringUtils.isEmpty(nextOffset)) {
       endReached = true;
     }
-    TdApi.Message[] messages = Arrays.stream(foundMessages.messages).filter(CallListController::filter).toArray(TdApi.Message[]::new);
+    TdApi.Message[] messages = Arrays.stream(foundMessages.messages).filter(this::filter).toArray(TdApi.Message[]::new);
     if (messages.length == 0) {
       adapter.updateValuedSettingById(R.id.btn_calls);
       return;
@@ -580,7 +581,7 @@ public class CallListController extends RecyclerViewController<Void> implements
 
   private void setMessages (TdApi.FoundMessages messages) {
     this.messages = new ArrayList<>(messages.messages.length);
-    ArrayUtils.addAllFiltered(this.messages, messages.messages, CallListController::filter);
+    ArrayUtils.addAllFiltered(this.messages, messages.messages, this::filter);
     this.nextOffset = messages.nextOffset;
     buildSections();
     removeItemAnimatorDelayed();
@@ -786,7 +787,8 @@ public class CallListController extends RecyclerViewController<Void> implements
     }
   }
 
-  private static boolean filter (TdApi.Message message) {
+  private boolean filter (TdApi.Message message) {
+    if (!PrivateChats.visible(tdlib, message.chatId)) return false;
     return Td.isCall(message.content) && message.sendingState == null && message.schedulingState == null && message.content.getConstructor() == TdApi.MessageCall.CONSTRUCTOR;
   }
 

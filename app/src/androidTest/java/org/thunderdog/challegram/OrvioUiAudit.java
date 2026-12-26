@@ -176,6 +176,8 @@ public final class OrvioUiAudit extends Instrumentation {
         require(preview.getManager().getAdapter().getMessageCount() > 0 &&
           preview.getMessagesView().getChildCount() > 1, "visible preview messages");
       });
+      PrivacyChecks.checkAll(this, activity, tdlib);
+      result.putString("privacy", "passed");
       // Match the synthetic smoke fixture before damaging only its temporary vault.
       ApiCredentials credentials = ApiSession.credentials();
       require(credentials != null && credentials.id == 123456 &&

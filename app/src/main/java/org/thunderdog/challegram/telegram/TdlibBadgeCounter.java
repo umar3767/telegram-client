@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import androidx.annotation.Nullable;
 
 import org.thunderdog.challegram.unsorted.Settings;
@@ -31,10 +32,14 @@ public class TdlibBadgeCounter {
   }
 
   boolean reset (Tdlib tdlib) {
-    return reset(tdlib.getCounter(ChatPosition.CHAT_LIST_MAIN), tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE));
+    return reset(PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_MAIN, tdlib.getCounter(ChatPosition.CHAT_LIST_MAIN)),
+      PrivateChats.counter(tdlib, ChatPosition.CHAT_LIST_ARCHIVE, tdlib.getCounter(ChatPosition.CHAT_LIST_ARCHIVE)));
   }
 
   boolean reset (TdlibAccount account) {
+    if (PrivateChats.restricted(account)) {
+      return account.tdlib != null ? reset(account.tdlib) : reset(new TdlibCounter(), null);
+    }
     return reset(account.getCounter(ChatPosition.CHAT_LIST_MAIN), account.getCounter(ChatPosition.CHAT_LIST_ARCHIVE));
   }
 

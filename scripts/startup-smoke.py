@@ -110,7 +110,10 @@ assert shell('getprop', 'ro.kernel.qemu') == '1'
 assert shell('getprop', 'ro.build.version.sdk') == '35'
 print('Emulator ABIs:', shell('getprop', 'ro.product.cpu.abilist'))
 apk, = glob.glob('*.apk')
-assert 'Success' in adb('install', '-t', apk)
+initial = 'baseline/Orvio-1818.apk' if SIGNED else apk
+assert 'Success' in adb('install', '-t', initial)
+if SIGNED:
+    assert 'versionCode=1818300 ' in shell('dumpsys', 'package', PACKAGE)
 shell('cmd', 'connectivity', 'airplane-mode', 'enable')
 shell('svc', 'wifi', 'disable')
 shell('svc', 'data', 'disable')
@@ -199,14 +202,14 @@ if AUDIT:
     result = subprocess.check_output(['adb', 'shell', 'am', 'instrument', '-w', '-r', component],
                                      timeout=200).decode(errors='replace')
     for line in result.splitlines():
-        if line.startswith(('INSTRUMENTATION_STATUS: screen=', 'INSTRUMENTATION_RESULT: audit=', 'INSTRUMENTATION_CODE:')):
+        if line.startswith(('INSTRUMENTATION_STATUS: screen=', 'INSTRUMENTATION_RESULT: audit=', 'INSTRUMENTATION_RESULT: privacy=', 'INSTRUMENTATION_CODE:')):
             print(line)
     for name in ('welcome-dark', 'settings-light', 'settings-dark', 'appearance-dark',
                  'sample-rows-light', 'preview-dark', 'preview-light'):
         path = '/data/local/tmp/' + name + '.png'
         if shell('test', '-s', path, '&&', 'echo', 'yes', '||', 'echo', 'no') == 'yes':
             adb('pull', path, name + '.png')
-    assert 'audit=passed' in result and 'INSTRUMENTATION_CODE: -1' in result
+    assert 'privacy=passed' in result and 'audit=passed' in result and 'INSTRUMENTATION_CODE: -1' in result
     assert len(glob.glob('*.png')) >= 7
 elif not SIGNED:
     shell('run-as', PACKAGE, 'dd', 'if=/dev/zero', 'of=' + VAULT, 'bs=67', 'count=1')
@@ -217,7 +220,13 @@ if not SIGNED:
     assert nodes['api_error'].get('text') and not accepted()
     print('Damaged ciphertext returned to setup')
 else:
-    # Final owner-signed build has no matching instrumentation APK. Check update-in-place instead.
+    # Preserve the encrypted fixture across a real upgrade without clearing app data.
+    assert 'Success' in adb('install', '-r', apk)
+    assert 'versionCode=1819300 ' in shell('dumpsys', 'package', PACKAGE)
+    launch()
+    ready()
+    print('Owner-signed 1818 to 1819 upgrade retained encrypted credentials')
+    shell('am', 'force-stop', PACKAGE)
     assert 'Success' in adb('install', '-r', apk)
     launch()
     ready()

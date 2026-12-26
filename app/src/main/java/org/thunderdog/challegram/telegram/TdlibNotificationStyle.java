@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -244,7 +245,7 @@ public class TdlibNotificationStyle implements TdlibNotificationStyleDelegate, F
   protected final int displayChildNotification (NotificationManagerCompat manager, Context context, @NonNull TdlibNotificationHelper helper, int badgeCount, boolean allowPreview, @NonNull TdlibNotificationGroup group, TdlibNotificationSettings settings, int notificationId, boolean isSummary, boolean isRebuild) {
     final int category = group.getCategory();
 
-    if (!allowPreview || group.isEmpty()) {
+    if (!allowPreview || group.isEmpty() || !PrivateChats.visible(tdlib, group.getChatId())) {
       manager.cancel(helper.tag(category), notificationId);
       return DISPLAY_STATE_HIDDEN;
     }

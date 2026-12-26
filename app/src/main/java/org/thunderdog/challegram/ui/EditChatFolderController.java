@@ -577,9 +577,16 @@ public class EditChatFolderController extends EditBaseController<EditChatFolderC
     updateFolderIcon();
   }
 
+  // Preserve the original folder membership when saving unrelated edits.
+  private long[] visibleIds (long[] ids) {
+    return java.util.Arrays.stream(ids).filter(id -> org.thunderdog.challegram.privacy.PrivateChats.visible(tdlib, id)).toArray();
+  }
+
   private void fillIncludedChats (TdApi.ChatFolder chatFolder, List<ListItem> outList) {
     int chatTypeCount = TD.countIncludedChatTypes(chatFolder);
-    int chatCount = chatFolder.pinnedChatIds.length + chatFolder.includedChatIds.length;
+    long[] pinned = visibleIds(chatFolder.pinnedChatIds);
+    long[] included = visibleIds(chatFolder.includedChatIds);
+    int chatCount = pinned.length + included.length;
     int visibleChatCount = showAllIncludedChats || (chatCount <= COLLAPSED_CHAT_COUNT + 1) ? chatCount : COLLAPSED_CHAT_COUNT;
     int moreCount = chatCount - visibleChatCount;
     int itemCount = (chatTypeCount + visibleChatCount) * 2 + (moreCount > 0 ? 2 : 0);
@@ -591,13 +598,13 @@ public class EditChatFolderController extends EditBaseController<EditChatFolderC
       outList.add(chatTypeItem(includedChatType));
     }
     int count = 0;
-    for (long pinnedChatId : chatFolder.pinnedChatIds) {
+    for (long pinnedChatId : pinned) {
       if (count++ >= visibleChatCount)
         break;
       outList.add(new ListItem(ListItem.TYPE_SEPARATOR).setLongValue(pinnedChatId));
       outList.add(chatItem(pinnedChatId).setBoolValue(true /* included chat */));
     }
-    for (long includedChatId : chatFolder.includedChatIds) {
+    for (long includedChatId : included) {
       if (count++ >= visibleChatCount)
         break;
       outList.add(new ListItem(ListItem.TYPE_SEPARATOR).setLongValue(includedChatId));
@@ -611,7 +618,8 @@ public class EditChatFolderController extends EditBaseController<EditChatFolderC
 
   private void fillExcludedChats (TdApi.ChatFolder chatFolder, List<ListItem> outList) {
     int chatTypeCount = TD.countExcludedChatTypes(chatFolder);
-    int chatCount = chatFolder.excludedChatIds.length;
+    long[] excluded = visibleIds(chatFolder.excludedChatIds);
+    int chatCount = excluded.length;
     int visibleChatCount = showAllExcludedChats || (chatCount <= COLLAPSED_CHAT_COUNT + 1) ? chatCount : COLLAPSED_CHAT_COUNT;
     int moreCount = chatCount - visibleChatCount;
     int itemCount = (chatTypeCount + visibleChatCount) * 2 + (moreCount > 0 ? 2 : 0);
@@ -623,7 +631,7 @@ public class EditChatFolderController extends EditBaseController<EditChatFolderC
       outList.add(chatTypeItem(excludedChatType));
     }
     for (int index = 0; index < visibleChatCount; index++) {
-      long excludedChatId = chatFolder.excludedChatIds[index];
+      long excludedChatId = excluded[index];
       outList.add(new ListItem(ListItem.TYPE_SEPARATOR).setLongValue(excludedChatId));
       outList.add(chatItem(excludedChatId).setBoolValue(false /* excluded chat */));
     }

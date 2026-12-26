@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Context;
 import android.os.Build;
 import android.os.Environment;
@@ -188,6 +189,10 @@ public class TdlibManager implements Iterable<TdlibAccount>, UI.StateListener {
     if (extras == null)
       return;
     performSyncTask(context, extras.accountId, "external:" + action, (tdlib, onDone) -> {
+      if (!PrivateChats.visible(tdlib, extras.chatId)) {
+        if (onDone != null) onDone.run();
+        return;
+      }
       tdlib.incrementNotificationReferenceCount();
       switch (action) {
         case ExternalAction.MARK_AS_HIDDEN:
@@ -216,6 +221,10 @@ public class TdlibManager implements Iterable<TdlibAccount>, UI.StateListener {
     if (StringUtils.isEmpty(text))
       return;
     performSyncTask(context, extras.accountId, "reply", (tdlib, onDone) -> {
+      if (!PrivateChats.visible(tdlib, extras.chatId)) {
+        if (onDone != null) onDone.run();
+        return;
+      }
       TdApi.InputMessageReplyTo replyTo;
       if (extras.needReply) {
         long messageId = extras.messageIds[extras.messageIds.length - 1];

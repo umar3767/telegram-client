@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram;
 
+import org.thunderdog.challegram.privacy.PrivateAccess;
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -1122,6 +1123,10 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
     public void onReceive (Context context, Intent intent) {
       if (intent != null) {
         String action = intent.getAction();
+        if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+          if (navigation != null && navigation.getHeaderView() != null) navigation.getHeaderView().cancelPrivateHold();
+          PrivateAccess.lock(BaseActivity.this);
+        }
         if (Intent.ACTION_TIMEZONE_CHANGED.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action)) {
           Settings.instance().checkNightModeScheduler(true);
         }
@@ -1164,6 +1169,7 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
     enableFocus();
     if (timeFilter == null) {
       timeFilter = new IntentFilter();
+      timeFilter.addAction(Intent.ACTION_SCREEN_OFF);
       timeFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
       timeFilter.addAction(Intent.ACTION_TIME_CHANGED);
     }
@@ -2851,7 +2857,7 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
       return;
     }
     boolean disallowScreenshots = false;
-    disallowScreenshots = (navigation.shouldDisallowScreenshots() || Passcode.instance().shouldDisallowScreenshots());
+    disallowScreenshots = PrivateAccess.secure(this) || (navigation.shouldDisallowScreenshots() || Passcode.instance().shouldDisallowScreenshots());
     if (tdlib != null && tdlib.messageViewer().needRestrictScreenshots()) {
       disallowScreenshots = true;
     }
