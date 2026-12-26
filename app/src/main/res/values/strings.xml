@@ -2,18 +2,18 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <string name="language_continueInLanguage">Continue in English</string>
 
-  <string name="Page1Title">Telegram X</string>
-  <string name="Page2Title">Fast</string>
-  <string name="Page3Title">Free</string>
-  <string name="Page4Title">Powerful</string>
-  <string name="Page5Title">Secure</string>
-  <string name="Page6Title">Cloud-Based</string>
-  <string name="Page1Message">The world\'s **fastest** messaging app.\nIt is **free** and **secure**.</string>
-  <string name="Page2Message">**Telegram** delivers messages\nfaster than any other application.</string>
-  <string name="Page3Message">**Telegram** provides free unlimited\ncloud storage for chats and media.</string>
-  <string name="Page4Message">**Telegram** has no limits on\nthe size of your media and chats.</string>
-  <string name="Page5Message">**Telegram** keeps your messages\nsafe from hacker attacks.</string>
-  <string name="Page6Message">**Telegram** lets you access your\nmessages from multiple devices.</string>
+  <string name="Page1Title">Orvio</string>
+  <string name="Page2Title">Quick replies</string>
+  <string name="Page3Title">Cloud storage</string>
+  <string name="Page4Title">Chat folders</string>
+  <string name="Page5Title">Account security</string>
+  <string name="Page6Title">Your devices</string>
+  <string name="Page1Message">Your **Telegram** chats, calls and files\nin one place.</string>
+  <string name="Page2Message">Swipe a message to reply\nwithout losing your place.</string>
+  <string name="Page3Message">Keep files and links handy in\n**Saved Messages**.</string>
+  <string name="Page4Message">Group conversations into folders\nand swipe to switch between them.</string>
+  <string name="Page5Message">Turn on **Two-Step Verification**\nto protect your account.</string>
+  <string name="Page6Message">Open **Telegram** on another device\nto pick up your cloud chats.</string>
   <string name="StartMessaging">Start Messaging</string>
 
   <string name="network_Connecting">Connecting…</string>

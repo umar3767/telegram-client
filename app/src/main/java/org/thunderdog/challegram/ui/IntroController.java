@@ -16,18 +16,10 @@ package org.thunderdog.challegram.ui;
 
 import android.content.Context;
 import android.content.res.Configuration;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
-import android.opengl.GLES20;
-import android.opengl.GLSurfaceView;
-import android.opengl.GLUtils;
-import android.os.Build;
+import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
@@ -37,18 +29,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.collection.SparseArrayCompat;
 import androidx.viewpager.widget.PagerAdapter;
 
 import org.drinkless.tdlib.TdApi;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.MainActivity;
-import org.thunderdog.challegram.N;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.U;
 import org.thunderdog.challegram.config.Config;
@@ -70,11 +59,11 @@ import org.thunderdog.challegram.theme.Theme;
 import org.thunderdog.challegram.theme.ThemeListenerEntry;
 import org.thunderdog.challegram.tool.Fonts;
 import org.thunderdog.challegram.tool.Intents;
+import org.thunderdog.challegram.tool.InterfaceStyle;
 import org.thunderdog.challegram.tool.Paints;
 import org.thunderdog.challegram.tool.Screen;
 import org.thunderdog.challegram.tool.Strings;
 import org.thunderdog.challegram.tool.UI;
-import org.thunderdog.challegram.tool.Views;
 import org.thunderdog.challegram.unsorted.Settings;
 import org.thunderdog.challegram.util.StringList;
 import org.thunderdog.challegram.widget.NoScrollTextView;
@@ -84,12 +73,6 @@ import org.thunderdog.challegram.widget.ViewPager;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.microedition.khronos.egl.EGL10;
-import javax.microedition.khronos.egl.EGLConfig;
-import javax.microedition.khronos.egl.EGLContext;
-import javax.microedition.khronos.egl.EGLDisplay;
-import javax.microedition.khronos.opengles.GL10;
 
 import me.vkryl.android.AnimatorUtils;
 import me.vkryl.android.animator.BoolAnimator;
@@ -102,8 +85,7 @@ import me.vkryl.core.collection.IntList;
 import me.vkryl.core.lambda.CancellableRunnable;
 import me.vkryl.core.lambda.RunnableBool;
 
-@SuppressWarnings("JniMissingFunction")
-public class IntroController extends ViewController<Void> implements GLSurfaceView.EGLConfigChooser, GLSurfaceView.Renderer, ViewPager.OnPageChangeListener, Runnable, View.OnClickListener, View.OnLongClickListener, TdlibOptionListener, ConnectionListener, GlobalAccountListener {
+public class IntroController extends ViewController<Void> implements ViewPager.OnPageChangeListener, View.OnClickListener, View.OnLongClickListener, TdlibOptionListener, ConnectionListener, GlobalAccountListener {
   public IntroController (Context context, Tdlib tdlib) {
     super(context, tdlib);
   }
@@ -140,7 +122,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
 
   @Override
   public boolean allowLayerTypeChanges () {
-    return false; // Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW;
+    return false;
   }
 
   @Override
@@ -150,52 +132,14 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
 
   public static final boolean USE_POPUP_MODE = true;
 
-  private static final boolean INFINITE_MODE = false;
-  private static final boolean USE_TEXTURE_VIEW = false;
-  private View surfaceView;
   private TextLayout textLayout;
-
-  private boolean hidden;
-
-  @Override
-  public void onPrepareToShow () {
-    super.onPrepareToShow();
-    if (surfaceView != null && surfaceView.getVisibility() != View.VISIBLE) {
-      hidden = false;
-      UI.post(() -> {
-        if (!hidden) {
-          surfaceView.setVisibility(View.VISIBLE);
-          requestRender();
-        }
-      }, 50);
-    }
-  }
-
-  @Override
-  public void onCleanAfterHide () {
-    super.onCleanAfterHide();
-    stopSchedule();
-    if (surfaceView != null) {
-      surfaceView.setVisibility(View.GONE);
-      hidden = true;
-    }
-  }
-
-  /*@Override
-  public boolean needsTempUpdates () {
-    return false;
-  }*/
 
   @Override
   public void onThemeColorsChanged (boolean areTemp, ColorState state) {
     super.onThemeColorsChanged(areTemp, state);
-    destroySpecialTextures();
     destroyTexts(true);
     updateTexts(true);
     textLayout.invalidate();
-    __setIntroBgColor(Theme.fillingColor());
-    // TODO reload special textures?
-    requestRender();
   }
 
   private static boolean introAttempted;
@@ -211,61 +155,6 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     if (Settings.instance().isIntroAttempted()) {
       Log.w("Not showing intro controller, because it has failed once");
       return true;
-    }
-    return false;
-  }
-
-  private static boolean hasDefaultGlConfig, hasDefaultGlConfigChecked;
-
-  public static boolean hasDefaultGlConfig () {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-      return true;
-    }
-    if (hasDefaultGlConfigChecked) {
-      return hasDefaultGlConfig;
-    }
-    boolean result = hasDefaultGlConfigImpl();
-    hasDefaultGlConfig = result;
-    hasDefaultGlConfigChecked = true;
-    return result;
-  }
-
-  private static boolean hasDefaultGlConfigImpl () {
-    try {
-      EGL10 egl = (EGL10) EGLContext.getEGL();
-      EGLDisplay display = egl.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY);
-      boolean isRgb888 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1;
-      int[] spec = {
-        EGL10.EGL_RED_SIZE, isRgb888 ? 8 : 5,
-        EGL10.EGL_GREEN_SIZE, isRgb888 ? 8 : 6,
-        EGL10.EGL_BLUE_SIZE, isRgb888 ? 8 : 5,
-        EGL10.EGL_ALPHA_SIZE, 0,
-        EGL10.EGL_DEPTH_SIZE, 16,
-        EGL10.EGL_STENCIL_SIZE, 0,
-        EGL10.EGL_RENDERABLE_TYPE, 4 /*EGL_OPENGL_ES2_BIT*/, EGL10.EGL_NONE};
-      int[] version = new int[2];
-      int[] count = new int[1];
-      if (!egl.eglInitialize(display, version) || !egl.eglChooseConfig(display, spec, null, 0, count)) {
-        return false;
-      }
-      EGLConfig[] configs = new EGLConfig[count[0]];
-      if (!egl.eglChooseConfig(display, spec, configs, configs.length, count)) {
-        return false;
-      }
-      int[] value = new int[1];
-      for (int i = 0; i < Math.min(count[0], configs.length); i++) {
-        boolean isExactMatch = configs[i] != null;
-        for (int j = 0; j < 4 && isExactMatch; j++) {
-          final int attribute = spec[j * 2];
-          final int expectedValue = spec[j * 2 + 1];
-          isExactMatch = egl.eglGetConfigAttrib(display, configs[i], attribute, value) && value[0] == expectedValue;
-        }
-        if (isExactMatch) {
-          return true;
-        }
-      }
-    } catch (Throwable t) {
-      Log.i("Unable to check for config", t);
     }
     return false;
   }
@@ -910,93 +799,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     ViewSupport.setThemedBackground(contentView, ColorId.filling, this);
     contentView.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-    // UI.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
-
     FrameLayoutFix.LayoutParams params;
-    params = FrameLayoutFix.newParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT);
-    params.topMargin = HeaderView.getTopOffset();
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW) {
-      org.thunderdog.challegram.texture.CustomTextureView textureView = new org.thunderdog.challegram.texture.CustomTextureView(context) {
-        @Override
-        protected void onMeasure (int widthMeasureSpec, int heightMeasureSpec) {
-          int paddingBottom = (Screen.dp(48f) - Screen.dp(16f) * 2) * 2;
-          int width, height;
-
-          width = MeasureSpec.getSize(widthMeasureSpec);
-          height = MeasureSpec.getSize(heightMeasureSpec) - HeaderView.getTopOffset() - paddingBottom;
-
-          if (width > height) {
-            width = height + paddingBottom;
-          } else {
-            height = width;
-          }
-
-          super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-          requestRender();
-        }
-      };
-      textureView.setListener(new org.thunderdog.challegram.texture.CustomTextureView.Listener() {
-        @Override
-        public void onTextureCreated (int width, int height) {
-          initSurface(null);
-          resizeSurface(width, height);
-        }
-
-        @Override
-        public void onTextureSizeChanged (int width, int height) {
-          resizeSurface(width, height);
-        }
-
-        @Override
-        public void onDrawFrame () {
-          drawFrame();
-        }
-      });
-      contentView.addView(textureView);
-      contentView.setLayerType(View.LAYER_TYPE_HARDWARE, Views.getLayerPaint());
-      this.surfaceView = textureView;
-    } else {
-      GLSurfaceView surfaceView;
-      surfaceView = new GLSurfaceView(context) {
-        @Override
-        protected void onMeasure (int widthMeasureSpec, int heightMeasureSpec) {
-          // FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) getLayoutParams();
-
-          // int paddingBottom = (Screen.dp(48f) - Screen.dp(16f) * 2) * 2;
-          int width, height;
-
-          width = MeasureSpec.getSize(widthMeasureSpec);
-          height = MeasureSpec.getSize(heightMeasureSpec);
-
-          if (width >= height) {
-            width = width / 2;
-            // height -= HeaderView.getTopOffset();// - paddingBottom;
-            // params.topMargin = HeaderView.getTopOffset() + paddingBottom;
-          } else {
-            height = Math.min(width, height / 2);
-            // params.topMargin = HeaderView.getTopOffset();
-          }
-
-          super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-          requestRender();
-        }
-      };
-      surfaceView.setEGLContextClientVersion(2);
-      // surfaceView.setEGLConfigChooser(5, 6, 5, 0, 16, 1);
-      // surfaceView.setEGLConfigChooser(this);
-      surfaceView.setRenderer(this);
-      surfaceView.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
-      surfaceView.setLayoutParams(params);
-      contentView.addView(surfaceView);
-      this.surfaceView = surfaceView;
-    }
-
-    /*baseTitle = genTitle();
-    previewTitle = genTitle();
-
-    baseDesc = genDesc();
-    previewDesc = genDesc();*/
-
     ViewPager pager = new ViewPager(context);
     pager.setAdapter(new IntroPagerAdapter(context));
     pager.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -1128,6 +931,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     }
     checkDisplayLanguage();
 
+    contentView.post(() -> setIntroAttempted(false));
     return contentView;
   }
 
@@ -1230,34 +1034,6 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     return true;
   }
 
-  @Override
-  public void onActivityPause () {
-    super.onActivityPause();
-    if (surfaceView != null) {
-      if (Build.VERSION.SDK_INT > Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW) {
-        ((org.thunderdog.challegram.texture.CustomTextureView) surfaceView).onPause();
-      } else {
-        ((GLSurfaceView) surfaceView).onPause();
-      }
-    }
-    stopSchedule();
-  }
-
-  @Override
-  public void onActivityResume () {
-    super.onActivityResume();
-    if (surfaceView != null) {
-      if (Build.VERSION.SDK_INT > Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW) {
-        ((org.thunderdog.challegram.texture.CustomTextureView) surfaceView).onResume();
-      } else {
-        ((GLSurfaceView) surfaceView).onResume();
-      }
-    }
-    if (INFINITE_MODE) {
-      startSchedule();
-    }
-  }
-
   private void proceedInDebugMode (boolean isDebug) {
     Tdlib tdlib = getTdlib();
     if (tdlib.account().isDebug() != isDebug) {
@@ -1269,9 +1045,6 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
   @Override
   public void onFocus () {
     super.onFocus();
-    if (INFINITE_MODE) {
-      startSchedule();
-    }
     if (UI.inTestMode()) {
       proceedInDebugMode(true);
     } else if (loginRequest != null && loginRequest.needRetryOnFocus) {
@@ -1283,67 +1056,10 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
   public void destroy () {
     super.destroy();
     cancelLoginRequest();
-    stopSchedule();
-    destroyTextures();
     destroyTexts(false);
     removeListeners();
     // UI.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
   }
-
-  private boolean scheduled;
-  private CancellableRunnable scheduledStop;
-
-  private void startSchedule () {
-    cancelStopScheduleDelayed();
-    if (surfaceView == null || Settings.instance().needReduceMotion() ||
-        (Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled())) {
-      return;
-    }
-    if (!scheduled) {
-      scheduled = true;
-      surfaceView.postOnAnimation(this);
-    }
-  }
-
-  private void cancelStopScheduleDelayed () {
-    if (scheduledStop != null) {
-      scheduledStop.cancel();
-      scheduledStop = null;
-    }
-  }
-
-  private void stopScheduleDelayed () {
-    if (!scheduled) return;
-    cancelStopScheduleDelayed();
-    scheduledStop = new CancellableRunnable() {
-      @Override
-      public void act () {
-        stopSchedule();
-      }
-    };
-    scheduledStop.removeOnCancel(UI.getAppHandler());
-    // Let the scene settle briefly, then stop submitting frames until the next gesture.
-    UI.post(scheduledStop, 900L);
-  }
-
-  private void stopSchedule () {
-    cancelStopScheduleDelayed();
-    if (scheduled) {
-      scheduled = false;
-      surfaceView.removeCallbacks(this);
-    }
-  }
-
-  @Override
-  public void run () {
-    requestRender();
-    if (scheduled) {
-      surfaceView.postOnAnimation(this);
-    }
-  }
-
-  /*private TextView baseTitle, previewTitle;
-  private TextView baseDesc, previewDesc;*/
 
   private int basePos = -1, previewPos = -1;
 
@@ -1627,7 +1343,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
       int offsetY = (useCenter ? viewHeight : viewHeight - Screen.dp(16f) * 2 - Screen.dp(64f)) / 2 - Screen.dp(72f);
 
       if (!useCenter) {
-        offsetY = Math.max(offsetY, Screen.dp(18f));
+        offsetY = Math.max(offsetY - Screen.dp(24f), Screen.dp(18f));
       }
 
       if (title != null) {
@@ -1715,8 +1431,6 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     updateTexts(false);
     float actualOffset = calculateActualOffset(position);
     textLayout.setFactor(positionOffset, actualOffset);
-    N.setScrollOffset(actualOffset);
-    if (!scheduled) requestRender();
   }
 
   private float calculateActualOffset (int position) {
@@ -1728,31 +1442,49 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     if (lastPosition != position) {
       lastPosition = position;
       textLayout.setPage(position, calculateActualOffset(lastActualPosition));
-      N.setPage(position);
-      /*if (!INFINITE_MODE) {
-        requestRender();
-      }*/
     }
   }
 
   @Override
   public void onPageScrollStateChanged (int state) {
-    if (!INFINITE_MODE) {
-      switch (state) {
-        case ViewPager.SCROLL_STATE_DRAGGING:
-        case ViewPager.SCROLL_STATE_SETTLING: {
-          startSchedule();
-          break;
-        }
-        case ViewPager.SCROLL_STATE_IDLE: {
-          stopScheduleDelayed();
-          break;
-        }
-      }
-    }
+    if (textLayout != null) InterfaceStyle.scrolling(textLayout, state != ViewPager.SCROLL_STATE_IDLE);
   }
 
-  // Adapter
+  // Use the pager's own motion for illustration and text. No render thread or idle frame loop.
+  private static final class PageArt extends View {
+    private static final int[] ICONS = {
+      R.drawable.orvio_symbol, R.drawable.baseline_flash_on_24, R.drawable.baseline_cloud_download_24,
+      R.drawable.baseline_folder_24, R.drawable.baseline_lock_24, R.drawable.baseline_devices_other_24
+    };
+    private final Drawable icon;
+    private final boolean brand;
+    private final Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    PageArt (Context context, int page) {
+      super(context);
+      setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+      brand = page == 0;
+      icon = context.getDrawable(ICONS[page]).mutate();
+      if (!brand) icon.setTint(0xff76e1c5);
+      tile.setColor(0xff103e40);
+    }
+
+    @Override
+    protected void onDraw (Canvas canvas) {
+      int width = getWidth(), height = getHeight();
+      boolean landscape = width >= height;
+      int artWidth = landscape ? width / 2 : width;
+      int artHeight = landscape ? height : Math.min(width, height / 2);
+      int cx = artWidth / 2;
+      int cy = artHeight / 2 + HeaderView.getTopOffset() / 2;
+      int half = Math.min(Screen.dp(66f), Math.min(artWidth, artHeight) / 4);
+      float corner = half * .62f;
+      canvas.drawRoundRect(cx - half, cy - half, cx + half, cy + half, corner, corner, tile);
+      int radius = brand ? half : half / 2;
+      icon.setBounds(cx - radius, cy - radius, cx + radius, cy + radius);
+      icon.draw(canvas);
+    }
+  }
 
   private static class IntroPagerAdapter extends PagerAdapter {
     private final Context context;
@@ -1772,6 +1504,8 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     public Object instantiateItem (ViewGroup container, int position) {
       if (contentViews[position] == null) {
         contentViews[position] = new FrameLayoutFix(context);
+        contentViews[position].addView(new PageArt(context, position),
+          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         contentViews[position].setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
       }
       container.addView(contentViews[position]);
@@ -1789,53 +1523,6 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     }
   }
 
-  // Renderer
-
-  private final SparseArrayCompat<Bitmap> icons = new SparseArrayCompat<>(23);
-  private final SparseArrayCompat<Bitmap> iconsSpecial = new SparseArrayCompat<>(2);
-
-  private Bitmap getTextureBitmap (@DrawableRes int iconRes) {
-    Bitmap bitmap;
-    synchronized (icons) {
-      bitmap = icons.get(iconRes);
-      if (bitmap == null || bitmap.isRecycled()) {
-        if (iconRes == R.drawable.orvio_symbol) {
-          int size = Screen.dp(220f);
-          bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-          android.graphics.drawable.Drawable symbol = UI.getResources().getDrawable(iconRes, null);
-          symbol.setBounds(0, 0, size, size);
-          symbol.draw(new Canvas(bitmap));
-        } else {
-          bitmap = BitmapFactory.decodeResource(UI.getResources(), iconRes);
-        }
-        icons.put(iconRes, bitmap);
-      }
-    }
-    return bitmap;
-  }
-
-  private void destroyTextures () {
-    synchronized (icons) {
-      // Cleaning up bitmap resources
-      final int size = icons.size();
-      for (int i = 0; i < size; i++) {
-        icons.valueAt(i).recycle();
-      }
-      icons.clear();
-    }
-    destroySpecialTextures();
-  }
-
-  private void destroySpecialTextures () {
-    synchronized (icons) {
-      final int size = iconsSpecial.size();
-      for (int i = 0; i < size; i++) {
-        iconsSpecial.valueAt(i).recycle();
-      }
-      iconsSpecial.clear();
-    }
-  }
-
   private void destroyTexts (boolean descsOnly) {
     if (!descsOnly) {
       ArrayUtils.clear(titles);
@@ -1843,422 +1530,4 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     ArrayUtils.clear(descs);
   }
 
-  private void requestRender () {
-    if (surfaceView != null) {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW) {
-        ((org.thunderdog.challegram.texture.CustomTextureView) surfaceView).requestRender();
-      } else {
-        ((GLSurfaceView) surfaceView).requestRender();
-      }
-    }
-  }
-
-  private int[] mTexture = new int[1];
-
-  private int loadTexture (@Nullable GL10 gl, @DrawableRes int res) {
-    return loadTexture(gl, getTextureBitmap(res));
-  }
-
-  private int loadTexture (@Nullable GL10 gl, Bitmap bitmap) {
-    mTexture[0] = 0;
-    mValue[0] = 0;
-
-    if (gl != null) {
-      //Generate one texture pointer...
-      gl.glGenTextures(1, mValue, 0);
-      //...and bind it to our array
-      gl.glBindTexture(GL10.GL_TEXTURE_2D, mValue[0]);
-
-      //Create Nearest Filtered Texture
-      gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_LINEAR);
-      gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MAG_FILTER, GL10.GL_LINEAR);
-
-      //Different possible texture parameters, e.g. GL10.GL_CLAMP_TO_EDGE
-      gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_S, GL10.GL_CLAMP_TO_EDGE);
-      gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_T, GL10.GL_CLAMP_TO_EDGE);
-
-      //Use the Android GLUtils to specify a two-dimensional texture image from our bitmap
-      GLUtils.texImage2D(GL10.GL_TEXTURE_2D, 0, bitmap, 0);
-    } else {
-      //Generate one texture pointer...
-      GLES20.glGenTextures(1, mValue, 0);
-      //...and bind it to our array
-      GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mValue[0]);
-
-      //Create Nearest Filtered Texture
-      GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
-      GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
-
-      //Different possible texture parameters, e.g. GL10.GL_CLAMP_TO_EDGE
-      GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
-      GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
-
-      //Use the Android GLUtils to specify a two-dimensional texture image from our bitmap
-      GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
-    }
-
-    return mValue[0];
-  }
-
-  private Bitmap getSphereBitmap () {
-    Bitmap bitmap;
-    synchronized (icons) {
-      bitmap = iconsSpecial.get(0);
-    }
-    if (bitmap != null) {
-      return bitmap;
-    }
-    int size = Screen.dp(220f);
-    bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(bitmap);
-    c.drawCircle(bitmap.getWidth() / 2, bitmap.getHeight() / 2, bitmap.getWidth() / 2, Paints.fillingPaint(0xff103e40));
-    U.recycle(c);
-    synchronized (icons) {
-      iconsSpecial.put(0, bitmap);
-    }
-    return bitmap;
-  }
-
-  private Bitmap getPowerfulMask () {
-    Bitmap bitmap;
-    synchronized (icons) {
-      bitmap = iconsSpecial.get(1);
-    }
-    if (bitmap != null) {
-      return bitmap;
-    }
-    Bitmap maskBitmap = getTextureBitmap(R.drawable.intro_powerful_mask);
-    bitmap = Bitmap.createBitmap(maskBitmap.getWidth(), maskBitmap.getHeight(), Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(bitmap);
-    if (Theme.fillingColor() != 0xffffffff) {
-      Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG | Paint.FILTER_BITMAP_FLAG);
-      paint.setColorFilter(new PorterDuffColorFilter(Theme.fillingColor(), PorterDuff.Mode.MULTIPLY));
-      c.drawBitmap(maskBitmap, 0, 0, paint);
-    } else {
-      c.drawBitmap(maskBitmap, 0, 0, Paints.getBitmapPaint());
-    }
-    U.recycle(c);
-    synchronized (icons) {
-      iconsSpecial.put(1, bitmap);
-    }
-    return bitmap;
-  }
-
-  // R.drawable.intro_tg_sphere
-
-  private void initSurface (@Nullable GL10 gl) {
-    N.setIcTextures(
-      loadTexture(gl, R.drawable.intro_ic_bubble_dot),
-      loadTexture(gl, R.drawable.intro_ic_bubble),
-      loadTexture(gl, R.drawable.intro_ic_cam_lens),
-      loadTexture(gl, R.drawable.intro_ic_cam),
-      loadTexture(gl, R.drawable.intro_ic_pencil),
-      loadTexture(gl, R.drawable.intro_ic_pin),
-      loadTexture(gl, R.drawable.intro_ic_smile_eye),
-      loadTexture(gl, R.drawable.intro_ic_smile),
-      loadTexture(gl, R.drawable.intro_ic_videocam)
-    );
-
-    N.setTelegramTextures(
-      loadTexture(gl, getSphereBitmap()),
-      loadTexture(gl, R.drawable.orvio_symbol)
-    );
-
-    N.setPowerfulTextures(
-      loadTexture(gl, R.drawable.intro_powerful_mask),
-      loadTexture(gl, R.drawable.intro_powerful_star),
-      loadTexture(gl, R.drawable.intro_powerful_infinity),
-      loadTexture(gl, R.drawable.intro_powerful_infinity_white)
-    );
-
-    N.setPrivateTextures(
-      loadTexture(gl, R.drawable.intro_private_door),
-      loadTexture(gl, R.drawable.intro_private_screw)
-    );
-
-    N.setFastTextures(
-      loadTexture(gl, R.drawable.intro_fast_body),
-      loadTexture(gl, R.drawable.intro_fast_spiral),
-      loadTexture(gl, R.drawable.intro_fast_arrow),
-      loadTexture(gl, R.drawable.intro_fast_arrow_shadow)
-    );
-
-    N.setFreeTextures(
-      loadTexture(gl, R.drawable.intro_knot_up),
-      loadTexture(gl, R.drawable.intro_knot_down)
-    );
-
-    __setIntroBgColor(Theme.fillingColor());
-
-    N.onSurfaceCreated();
-  }
-
-  private long currentDate = System.currentTimeMillis() - 1000;
-
-  private void drawFrame () {
-    if (Config.DEBUG_GALAXY_TAB_2) {
-      Log.i(Log.TAG_INTRO, "on_draw_frame");
-    }
-    float time = (System.currentTimeMillis() - currentDate) / 1000.0f;
-    N.setDate(time);
-    N.onDrawFrame();
-    setIntroAttempted(false);
-  }
-
-  private void resizeSurface (int width, int height) {
-    N.onSurfaceChanged(width, height, Screen.density(), 0); // Math.min((float) width / 148.0f, (float) height / 148.0f)
-  }
-
-  // GLSurfaceView callbacks
-
-  @Override
-  public void onSurfaceCreated (GL10 gl, EGLConfig eglConfig) {
-    initSurface(gl);
-  }
-
-  @Override
-  public void onSurfaceChanged (GL10 gl10, int width, int height) {
-    resizeSurface(width, height);
-    requestRender();
-  }
-
-  @Override
-  public void onDrawFrame (GL10 gl10) {
-    drawFrame();
-  }
-
-  // MultiSampleConfigChooser
-
-  @Override
-  public EGLConfig chooseConfig (EGL10 egl, EGLDisplay display) {
-    mTexture[0] = 0;
-    mValue[0] = 0;
-
-// Try to find a normal multisample configuration first.
-    int[] configSpec = {
-      EGL10.EGL_RED_SIZE, 5,
-      EGL10.EGL_GREEN_SIZE, 6,
-      EGL10.EGL_BLUE_SIZE, 5,
-      EGL10.EGL_DEPTH_SIZE, 16,
-// Requires that setEGLContextClientVersion(2) is called on the view.
-      EGL10.EGL_RENDERABLE_TYPE, 4 /* EGL_OPENGL_ES2_BIT */,
-      EGL10.EGL_SAMPLE_BUFFERS, 1 /* true */,
-      EGL10.EGL_SAMPLES, 2,
-      EGL10.EGL_STENCIL_SIZE, 1,
-      EGL10.EGL_NONE
-    };
-    if (!egl.eglChooseConfig(display, configSpec, null, 0,
-      mValue)) {
-      throw new IllegalArgumentException("eglChooseConfig failed");
-    }
-    int numConfigs = mValue[0];
-    if (numConfigs <= 0) {
-// No normal multisampling config was found. Try to create a
-// converage multisampling configuration, for the nVidia Tegra2.
-// See the EGL_NV_coverage_sample documentation.
-      final int EGL_COVERAGE_BUFFERS_NV = 0x30E0;
-      final int EGL_COVERAGE_SAMPLES_NV = 0x30E1;
-      configSpec = new int[]{
-        EGL10.EGL_RED_SIZE, 5,
-        EGL10.EGL_GREEN_SIZE, 6,
-        EGL10.EGL_BLUE_SIZE, 5,
-        EGL10.EGL_DEPTH_SIZE, 16,
-        EGL10.EGL_RENDERABLE_TYPE, 4 /* EGL_OPENGL_ES2_BIT */,
-        EGL_COVERAGE_BUFFERS_NV, 1 /* true */,
-        EGL_COVERAGE_SAMPLES_NV, 2,  // always 5 in practice on tegra 2
-        EGL10.EGL_STENCIL_SIZE, 1,
-        EGL10.EGL_NONE
-      };
-
-      if (!egl.eglChooseConfig(display, configSpec, null, 0,
-        mValue)) {
-        Log.e(Log.TAG_INTRO, "2nd eglChooseConfig failed");
-      }
-      numConfigs = mValue[0];
-
-      if (numConfigs <= 0) {
-        // Give up, try without multisampling.
-        configSpec = new int[]{
-          EGL10.EGL_RED_SIZE, 5,
-          EGL10.EGL_GREEN_SIZE, 6,
-          EGL10.EGL_BLUE_SIZE, 5,
-          EGL10.EGL_DEPTH_SIZE, 16,
-          EGL10.EGL_RENDERABLE_TYPE, 4 /* EGL_OPENGL_ES2_BIT */,
-          EGL10.EGL_STENCIL_SIZE, 1,
-          EGL10.EGL_NONE
-        };
-
-        if (!egl.eglChooseConfig(display, configSpec, null, 0,
-          mValue)) {
-          Log.e(Log.TAG_INTRO, "3rd eglChooseConfig failed");
-        }
-        numConfigs = mValue[0];
-
-        if (numConfigs <= 0) {
-          Log.e(Log.TAG_INTRO, "No configs match configSpec");
-        }
-      } else {
-        mUsesCoverageAa = true;
-      }
-    }
-
-    // Get all matching configurations.
-    EGLConfig[] configs = new EGLConfig[numConfigs];
-    if (!egl.eglChooseConfig(display, configSpec, configs, numConfigs,
-      mValue)) {
-      Log.e(Log.TAG_INTRO, "data eglChooseConfig failed");
-    }
-
-    // CAUTION! eglChooseConfigs returns configs with higher bit depth
-    // first: Even though we asked for rgb565 configurations, rgb888
-    // configurations are considered to be "better" and returned first.
-    // You need to explicitly filter the data returned by eglChooseConfig!
-    int index = -1;
-    for (int i = 0; i < configs.length; ++i) {
-      if (findConfigAttrib(egl, display, configs[i], EGL10.EGL_RED_SIZE, 0) == 5) {
-        index = i;
-        break;
-      }
-    }
-    if (index == -1) {
-      Log.w(Log.TAG_INTRO, "Did not find sane config, using first");
-      index = 0;
-    }
-    EGLConfig config = configs.length > 0 ? configs[index] : null;
-    if (config == null) {
-      throw new IllegalArgumentException("No config chosen");
-    }
-    return config;
-
-    /*mValue = new int[1];
-
-    // Try to find a normal multisample configuration first.
-    int[] configSpec = {
-      EGL10.EGL_RED_SIZE, 5,
-      EGL10.EGL_GREEN_SIZE, 6,
-      EGL10.EGL_BLUE_SIZE, 5,
-      EGL10.EGL_DEPTH_SIZE, 16,
-      // Requires that setEGLContextClientVersion(2) is called on the view.
-      EGL10.EGL_RENDERABLE_TYPE, 4 *//* EGL_OPENGL_ES2_BIT *//*,
-      EGL10.EGL_SAMPLE_BUFFERS, 1 *//* true *//*,
-      EGL10.EGL_SAMPLES, 5,
-      EGL10.EGL_NONE
-    };
-
-    if (!egl.eglChooseConfig(display, configSpec, null, 0, mValue)) {
-      Logger.e("eglChooseConfig failed");
-    }
-    int numConfigs = mValue[0];
-
-    if (numConfigs <= 0) {
-      // No normal multisampling config was found. Try to create a
-      // converage multisampling configuration, for the nVidia Tegra2.
-      // See the EGL_NV_coverage_sample documentation.
-
-      final int EGL_COVERAGE_BUFFERS_NV = 0x30E0;
-      final int EGL_COVERAGE_SAMPLES_NV = 0x30E1;
-
-      configSpec = new int[]{
-        EGL10.EGL_RED_SIZE, 5,
-        EGL10.EGL_GREEN_SIZE, 6,
-        EGL10.EGL_BLUE_SIZE, 5,
-        EGL10.EGL_DEPTH_SIZE, 16,
-        EGL10.EGL_RENDERABLE_TYPE, 4 *//* EGL_OPENGL_ES2_BIT *//*,
-        EGL_COVERAGE_BUFFERS_NV, 1 *//* true *//*,
-        EGL_COVERAGE_SAMPLES_NV, 5,  // always 5 in practice on tegra 2
-        EGL10.EGL_NONE
-      };
-
-      if (!egl.eglChooseConfig(display, configSpec, null, 0, mValue)) {
-        Logger.e("2nd eglChooseConfig failed");
-      } else {
-        mUsesCoverageAa = true;
-      }
-      numConfigs = mValue[0];
-
-      if (numConfigs <= 0) {
-        // Give up, try without multisampling.
-        configSpec = new int[]{
-          EGL10.EGL_RED_SIZE, 5,
-          EGL10.EGL_GREEN_SIZE, 6,
-          EGL10.EGL_BLUE_SIZE, 5,
-          EGL10.EGL_DEPTH_SIZE, 16,
-          EGL10.EGL_RENDERABLE_TYPE, 4 *//* EGL_OPENGL_ES2_BIT *//*,
-          EGL10.EGL_NONE
-        };
-
-        if (!egl.eglChooseConfig(display, configSpec, null, 0, mValue)) {
-          Logger.e("3rd eglChooseConfig failed");
-        }
-        numConfigs = mValue[0];
-
-        if (numConfigs <= 0) {
-          throw new IllegalArgumentException("No configs match configSpec");
-        }
-      }
-    }
-
-    // Get all matching configurations.
-    EGLConfig[] configs = new EGLConfig[numConfigs];
-    if (!egl.eglChooseConfig(display, configSpec, configs, numConfigs, mValue)) {
-      throw new IllegalArgumentException("data eglChooseConfig failed");
-    }
-
-    // CAUTION! eglChooseConfigs returns configs with higher bit depth
-    // first: Even though we asked for rgb565 configurations, rgb888
-    // configurations are considered to be "better" and returned first.
-    // You need to explicitly filter the data returned by eglChooseConfig!
-    int index = -1;
-    for (int i = 0; i < configs.length; ++i) {
-      if (findConfigAttrib(egl, display, configs[i], EGL10.EGL_RED_SIZE, 0) == 5) {
-        index = i;
-        break;
-      }
-    }
-    if (index == -1) {
-      Logger.w("Did not find sane config, using first");
-    }
-    EGLConfig config = configs.length > 0 ? configs[index] : null;
-    if (config == null) {
-      throw new IllegalArgumentException("No config chosen");
-    }
-    return config;*/
-  }
-
-  private int findConfigAttrib (EGL10 egl, EGLDisplay display,
-                                EGLConfig config, int attribute, int defaultValue) {
-    if (egl.eglGetConfigAttrib(display, config, attribute, mValue)) {
-      return mValue[0];
-    }
-    return defaultValue;
-  }
-
-  /**
-   * See EGL_NV_coverage_sample documentation for more information. This is used in the OpenGL Renderer to determine if to clear the GL_COVERAGE_BUFFER_BIT_NV.
-   *
-   * @return if the configuration uses NVidia Tegra coverage multisampling configuration.
-   *
-   */
-  public boolean usesCoverageAa () {
-    return mUsesCoverageAa;
-  }
-
-  private int[] mValue = new int[1];
-  /**
-   * Boolean to store if the graphics configuration uses NVidia Tegra coverage multisampling
-   *
-   * @see IntroController#usesCoverageAa()
-   */
-  private boolean mUsesCoverageAa;
-
-  // Intro
-
-  private static int __lastIntroBgColor = 0xffffffff;
-  private void __setIntroBgColor (int color) {
-    if (__lastIntroBgColor != color) {
-      __lastIntroBgColor = color;
-      N.setColor((float) Color.red(color) / 255f, (float) Color.green(color) / 255f, (float) Color.blue(color) / 255f);
-      requestRender();
-    }
-  }
 }

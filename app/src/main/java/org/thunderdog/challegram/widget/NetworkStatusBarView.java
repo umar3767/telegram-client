@@ -47,7 +47,6 @@ import org.thunderdog.challegram.theme.ThemeListenerList;
 import org.thunderdog.challegram.tool.Screen;
 import org.thunderdog.challegram.tool.UI;
 import org.thunderdog.challegram.tool.Views;
-import org.thunderdog.challegram.unsorted.Settings;
 
 import me.vkryl.android.AnimatorUtils;
 import me.vkryl.android.animator.FactorAnimator;
@@ -66,7 +65,7 @@ public class NetworkStatusBarView extends FrameLayoutFix implements Destroyable,
     setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, Screen.getStatusBarHeight()));
     Screen.addStatusBarHeightListener(this);
 
-    int color = Theme.getColor(Config.STATUS_BAR_TEXT_COLOR_ID);
+    int color = Theme.getColor(ColorId.headerText);
 
     progressView = new ProgressComponentView(context);
     progressView.initSmall(1f);
@@ -91,7 +90,7 @@ public class NetworkStatusBarView extends FrameLayoutFix implements Destroyable,
     statusWrap.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL));
 
     addView(statusWrap);
-    backgroundDrawable = ViewSupport.setThemedBackground(this, ColorId.statusBar);
+    backgroundDrawable = ViewSupport.setThemedBackground(this, ColorId.headerBackground);
 
 
     TdlibManager.instance().global().addAccountListener(this);
@@ -174,8 +173,8 @@ public class NetworkStatusBarView extends FrameLayoutFix implements Destroyable,
   }
 
   public void addThemeListeners (ThemeListenerList list) {
-    list.addThemeColorListener(textView, Config.STATUS_BAR_TEXT_COLOR_ID);
-    list.addThemeColorListener(progressView, Config.STATUS_BAR_TEXT_COLOR_ID);
+    list.addThemeColorListener(textView, ColorId.headerText);
+    list.addThemeColorListener(progressView, ColorId.headerText);
   }
 
   public void updateDirection () {
@@ -288,9 +287,8 @@ public class NetworkStatusBarView extends FrameLayoutFix implements Destroyable,
       this.factor = factor;
       statusWrap.setAlpha(factor);
       statusWrap.setTranslationY(-Screen.getStatusBarHeight() + (int) ((float) Screen.getStatusBarHeight() * getVisibilityFactor()));
-      if (Config.USE_TRANSPARENT_STATUS_BAR && Settings.instance().useEdgeToEdge()) {
-        backgroundDrawable.setAlphaFactor(factor);
-      }
+      // The connection label can sit over a light page as well as a dark toolbar.
+      backgroundDrawable.setAlphaFactor(factor);
       checkLowProfile();
     }
   }

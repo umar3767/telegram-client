@@ -50,13 +50,14 @@ def verify_gate(nodes, density):
     print('Gate controls ordered, password masked, touch targets >=48dp')
 
 
-def performance():
-    stats = shell('dumpsys', 'gfxinfo', PACKAGE)
+def performance(package):
+    print('Frame sample for', package)
+    stats = shell('dumpsys', 'gfxinfo', package)
     for line in stats.splitlines():
         if line.strip().startswith(('Total frames rendered:', 'Janky frames:', '50th percentile:',
                                     '90th percentile:', '95th percentile:', '99th percentile:')):
             print('Emulator', line.strip())
-    memory = shell('dumpsys', 'meminfo', PACKAGE)
+    memory = shell('dumpsys', 'meminfo', package)
     for line in memory.splitlines():
         if 'TOTAL PSS:' in line:
             print('Emulator', line.strip())
@@ -169,7 +170,7 @@ elif 'login_phone' in welcome:
 else:
     print('No exposed welcome controls. Checked native startup only.')
 assert 'FATAL EXCEPTION' not in adb('logcat', '-b', 'crash', '-d')
-performance()
+performance(PACKAGE)
 launch()
 ready()
 print('Cold restart from Android Keystore OK')
@@ -179,3 +180,15 @@ launch()
 nodes = wait_for(form, 'corrupted settings recovery')
 assert nodes['api_error'].get('text') and not accepted()
 print('Damaged ciphertext returned to setup')
+
+
+# Same software-rendered guest, native system list as context for the timing sample.
+shell('am', 'force-stop', PACKAGE)
+shell('am', 'start', '-W', '-a', 'android.settings.SETTINGS')
+time.sleep(2)
+shell('dumpsys', 'gfxinfo', 'com.android.settings', 'reset')
+for start, end in [(4, 1), (1, 4)]:
+    shell('input', 'swipe', str(width//2), str(height*start//5),
+          str(width//2), str(height*end//5), '350')
+    time.sleep(1)
+performance('com.android.settings')
