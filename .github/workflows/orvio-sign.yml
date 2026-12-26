@@ -13,7 +13,7 @@ env:
   BUILD_COMMIT: '19d4085e23949947221c2bb683f14b89c60caeae'
   APK_SHA256: '20b3236c5b9c25d78e56e9ae47a189bf9725f20227613923ff01455e1438c721'
   # Public SHA-256 of the owner's DER certificate. Empty only during enrollment.
-  PINNED_CERT_SHA256: ''
+  PINNED_CERT_SHA256: '924c305aab3f4273c77f9fef93fb06aee5c3d0ebbe4e63f7d48d9c61e07aa547'
 jobs:
   policy:
     if: github.ref == 'refs/heads/design-refinement' && github.repository == 'umar3767/telegram-client'
