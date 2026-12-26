@@ -2,7 +2,7 @@ name: Android Foundation
 on:
   workflow_dispatch:
   push:
-    branches: [main, design-motion]
+    branches: [main]
     paths-ignore: ['**/*.md', '.agents/**']
 permissions:
   contents: read
