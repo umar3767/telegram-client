@@ -4,3 +4,6 @@ Read TOOLS.md and ENVIRONMENT.md before environment work. Reuse cached setup, pr
 
 ## Current design refinement
 For the next user-approved redesign, read DESIGN_REFINEMENT.md. It supplements DESIGN_BRIEF.md and defines an original warm editorial style, full-screen acceptance, preservation of working functionality, and efficient validation. Do not recreate a proprietary UI. Check the latest branch ancestry before starting and preserve any later work.
+
+## Next milestone — PRIVACY
+Read PRIVACY_BRIEF.md. The owner approved the 1818 design; preserve it. The signing identity is now pinned. Do not start another design refinement; avoid any change to existing appearance except the requested title and private-space UI.
