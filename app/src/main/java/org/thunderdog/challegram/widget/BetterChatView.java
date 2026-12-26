@@ -411,7 +411,7 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
     boolean noSubtitle = BitwiseUtils.hasFlag(flags, FLAG_NO_SUBTITLE);
     int titleLeft = Screen.dp(InterfaceStyle.ROW_TEXT);
     int titleTop;
-    if (noSubtitle) {
+    if (noSubtitle && displayTitle != null) {
       titleTop = (getHeight() - displayTitle.getHeight()) / 2;
     } else {
       titleTop = Screen.dp(12f) + Screen.dp(1f);
@@ -447,7 +447,9 @@ public class BetterChatView extends BaseView implements Destroyable, RemoveHelpe
       c.drawText(time, rtl ? ChatView.getTimePaddingRight() : width - ChatView.getTimePaddingRight() - timeWidth, Screen.dp(28f), ChatView.getTimePaint());
     }
 
-    counter.draw(c, rtl ? ChatView.getTimePaddingRight() + Screen.dp(11.5f) : width - ChatView.getTimePaddingRight() - Screen.dp(11.5f), getMeasuredHeight() / 2f, rtl ? Gravity.LEFT : Gravity.RIGHT, 1f);
+    // Keep the trailing badge on the subtitle baseline when the first line has a time.
+    float badgeCenter = timeWidth == 0 ? getMeasuredHeight() / 2f : getMeasuredHeight() - Screen.dp(24f);
+    counter.draw(c, rtl ? ChatView.getTimePaddingRight() + Screen.dp(11.5f) : width - ChatView.getTimePaddingRight() - Screen.dp(11.5f), badgeCenter, rtl ? Gravity.LEFT : Gravity.RIGHT, 1f);
 
     if (removeHelper != null) {
       removeHelper.restore(c);

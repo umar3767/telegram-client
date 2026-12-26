@@ -10,10 +10,15 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.inspector.WindowInspector;
 import android.widget.LinearLayout;
 
+import androidx.collection.LongSparseArray;
+import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.component.chat.MessagesManager;
 import org.thunderdog.challegram.data.AvatarPlaceholder;
+import org.thunderdog.challegram.data.TD;
+import org.thunderdog.challegram.data.TGMessage;
 import org.thunderdog.challegram.navigation.ViewController;
 import org.thunderdog.challegram.telegram.Tdlib;
 import org.thunderdog.challegram.theme.Theme;
@@ -28,7 +33,7 @@ import org.thunderdog.challegram.widget.BetterChatView;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.util.List;
+import java.util.ArrayList;
 
 /** Test APK only. Disposable, offline emulator with the startup-smoke fixture, no Telegram account. */
 public final class OrvioUiAudit extends Instrumentation {
@@ -46,6 +51,7 @@ public final class OrvioUiAudit extends Instrumentation {
 
   private void capture(String name) throws Exception {
     SystemClock.sleep(2200);
+    runOnMainSync(() -> require(activity.hasWindowFocus(), "obscured screen"));
     try (InputStream stream = new ParcelFileDescriptor.AutoCloseInputStream(
         getUiAutomation().executeShellCommand("screencap -p /data/local/tmp/" + name + ".png"))) {
       while (stream.read() != -1) { /* Wait for the command. */ }
@@ -56,15 +62,16 @@ public final class OrvioUiAudit extends Instrumentation {
   }
 
   private void dismissWarning() {
-    AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
-    if (root == null) return;
-    android.accessibilityservice.AccessibilityServiceInfo info = getUiAutomation().getServiceInfo();
-    info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
-    getUiAutomation().setServiceInfo(info);
-    root = getUiAutomation().getRootInActiveWindow();
-    if (root == null) return;
-    List<AccessibilityNodeInfo> buttons = root.findAccessibilityNodeInfosByViewId("android:id/button1");
-    if (!buttons.isEmpty()) buttons.get(0).performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    // The alert is a separate window. Accessibility can still point at the activity.
+    runOnMainSync(() -> {
+      for (View root : WindowInspector.getGlobalWindowViews()) {
+        View ok = root.findViewById(android.R.id.button1);
+        android.widget.TextView message = root.findViewById(android.R.id.message);
+        if (ok != null && message != null && message.getText().toString().contains("Telegram X")) {
+          require(ok.performClick(), "dismiss notice");
+        }
+      }
+    });
   }
 
   private void night(boolean enabled) {
@@ -81,6 +88,42 @@ public final class OrvioUiAudit extends Instrumentation {
     SettingsThemeController controller = new SettingsThemeController(activity, tdlib);
     controller.setArguments(new SettingsThemeController.Args(mode));
     show(controller);
+  }
+
+  // The localized chat demo can be empty before login. Populate the existing
+  // preview adapter in memory only. No send, account or database operations.
+  private void fillPreview() {
+    MessagesController preview = (MessagesController) activity.navigation().getCurrentStackItem();
+    MessagesManager manager = preview.getManager();
+    if (manager.getAdapter().getMessageCount() > 0) return;
+    LongSparseArray<TdApi.User> people = new LongSparseArray<>();
+    people.put(7L, TD.newFakeUser(7L, "Алиса", "Миронова"));
+    manager.setDemoParticipants(people, false);
+    String[] lines = {
+      "Привет! Завтра идём в галерею?", "Да, выставка открывается в десять.",
+      "Я возьму билеты на утренний сеанс.", "Здорово! Встретимся у главного входа?",
+      "Давай. Рядом есть маленькая кофейня, можем зайти туда по пути.",
+      "North Coffee?", "Да, она самая ☕", "Тогда в 9:30 у кофейни.", "До завтра!"
+    };
+    boolean[] outgoing = {false, true, true, false, true, false, true, false, true};
+    ArrayList<TGMessage> items = new ArrayList<>();
+    TGMessage previous = null;
+    int start = (int) (System.currentTimeMillis() / 1000L) - 600;
+    for (int i = 0; i < lines.length; i++) {
+      TdApi.Message msg = new TdApi.Message();
+      msg.id = 100 + i;
+      msg.date = start + i * 45;
+      msg.isOutgoing = outgoing[i];
+      msg.senderId = msg.isOutgoing ? tdlib.mySender() : new TdApi.MessageSenderUser(7L);
+      msg.content = new TdApi.MessageText(new TdApi.FormattedText(lines[i], new TdApi.TextEntity[0]), null, null);
+      TGMessage current = TGMessage.valueOf(manager, msg);
+      current.mergeWith(previous, i == lines.length - 1);
+      current.prepareLayout();
+      items.add(0, current);
+      previous = current;
+    }
+    manager.getAdapter().resetMessages(items);
+    preview.getMessagesView().scrollToPosition(0);
   }
 
   @Override public void onStart() {
@@ -124,10 +167,15 @@ public final class OrvioUiAudit extends Instrumentation {
         show(preview);
       });
       SystemClock.sleep(2800);
+      runOnMainSync(this::fillPreview);
       capture("preview-dark");
       night(false);
       capture("preview-light");
-      runOnMainSync(() -> require(activity.navigation().getCurrentStackItem() instanceof MessagesController, "preview"));
+      runOnMainSync(() -> {
+        MessagesController preview = (MessagesController) activity.navigation().getCurrentStackItem();
+        require(preview.getManager().getAdapter().getMessageCount() > 0 &&
+          preview.getMessagesView().getChildCount() > 1, "visible preview messages");
+      });
       // Match the synthetic smoke fixture before damaging only its temporary vault.
       ApiCredentials credentials = ApiSession.credentials();
       require(credentials != null && credentials.id == 123456 &&

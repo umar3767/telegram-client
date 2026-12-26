@@ -15,7 +15,7 @@ avatarRadiusChatListForum: 0.48
 subtitleAlpha: 0.90
 dateCorner, bubbleDateCorner: 10
 #
-attachContact, attachFile, attachInlineBot, attachLocation, attachPhoto, bubble_mediaReply_noWallpaper, unread: #1C2733
+attachContact, attachFile, attachInlineBot, attachLocation, attachPhoto, bubble_mediaReply_noWallpaper, unread: #262421
 avatarArchive, avatarArchivePinned, avatarReplies, avatarReplies_big, avatarSavedMessages, avatarSavedMessages_big: #735645
 avatarInactive, avatarInactive_big: #8B715B
 background, chatBackground, chatKeyboard: #1B1A18
@@ -33,7 +33,7 @@ bubbleIn_background, chatKeyboardButton, circleButtonChat, circleButtonOverlay, 
 bubbleIn_fillingActive, bubbleIn_textLinkPressHighlight, fillingActive, iv_textLinkPressHighlight, iv_textMarkedLinkPressHighlight, textLinkPressHighlight: #FFBB981F
 bubbleIn_fillingActiveContent, fillingActiveContent: #F8C6A9
 bubbleIn_fillingPositive, bubbleIn_fillingPositive_overlay, bubbleOut_fillingPositive, bubbleOut_fillingPositive_overlay: #61A8E1
-bubbleIn_outline, bubbleOut_outline: #10171E
+bubbleIn_outline, bubbleOut_outline: #1B1A18
 bubbleIn_pressed, bubbleOut_pressed: #FFF9EF11
 bubbleIn_separator, bubble_chatSeparator, chatSeparator, iv_separator, separator, shareSeparator: #484139
 bubbleIn_text, bubble_dateText, bubble_dateText_noWallpaper, bubble_overlayText, bubble_overlayText_noWallpaper, bubble_unreadText, bubble_unreadText_noWallpaper, headerLightText, iv_header, iv_pageTitle, iv_text, playerButton, text: #F7F1E7
@@ -68,8 +68,8 @@ inputInactive: #948673
 introSection: #695F54
 iv_blockQuote: #FCFCFC
 iv_blockQuoteLine, iv_textCode, iv_textMarked, iv_textReference, themeBlackWhite, unreadText: #FFF
-iv_chatLinkBackground, iv_preBlockBackground, iv_textCodeBackground, iv_textCodeBackgroundPressed: #151D26
-iv_pageSubtitle: #81929C
+iv_chatLinkBackground, iv_preBlockBackground, iv_textCodeBackground, iv_textCodeBackgroundPressed: #201E1B
+iv_pageSubtitle: #BFB6A8
 iv_pullQuote: #F9F9F9
 iv_textReferenceBackground: #F2F2F22A
 iv_textReferenceBackgroundPressed: #E0E0E030
@@ -85,8 +85,10 @@ snackbarUpdate, tooltip: #493E34
 snackbarUpdateAction, tooltip_textLink: #FFC592
 snackbarUpdateText, tooltip_text: #FFF4E9
 textSelectionHighlight: #F6B58D40
+themeClassic: #ED9F76
+themeNightBlue: #FFB590
 ticks: #76E1C5
 togglerActiveBackground: #91593B
 togglerPositiveBackground: #41634F
-tooltip_outline: #456A9320
+tooltip_outline: #F7C49C20
 waveformInactive: #665247

@@ -25,3 +25,9 @@ Telegram X v0.29.1.1817 at 2258d6dbb5c2a163dd017a1607dce3b783292502. Upstream RE
 - Inside the Java package above, `tool/InterfaceStyle.java` holds shared metrics, icon rendering and the API 35 scroll hint. See `v/{Custom,Messages}RecyclerView.java`, `navigation/NavigationController.java` and `mediaview/MediaViewController.java` for motion.
 - Entry and navigation use `ui/{Intro,Phone,Main}Controller.java` and `navigation/ViewPagerTopView.java`. List rows use `component/dialogs/ChatView.java` and `data/TGChat.java`. Message entry uses `component/chat/InputView.java` and `widget/SendButton.java`.
 - Shared headers and menus live in `navigation/{HeaderView,DoubleHeaderView,ComplexHeaderView,DrawerHeaderView,DrawerItemView,OptionsLayout}.java`. Other shared states use `component/base/SettingView.java` and `widget/{EmptySmartView,EmptyTextView,NetworkStatusBarView}.java`.
+
+## Design refinement and signing
+
+- [DESIGN_AUDIT.md](DESIGN_AUDIT.md) records the references, visual roles, metrics, coverage and limitations. Shared settings are in `ui/{SettingHolder,SettingsAdapter}.java` and `component/base/{SettingView,TogglerView}.java`. Conversations use `data/TGMessage.java`, `component/chat/ReplyComponent.java`, `widget/{EmojiLayout,KeyboardFrameLayout}.java` and `component/attach/MediaLayout.java`.
+- `.github/workflows/foundation.yml` builds a non-debuggable candidate with `-PorvioCandidate=true`, checks `scripts/check-debug-apk.sh --candidate` and runs `scripts/emulator-smoke.sh` with `scripts/startup-smoke.py`. The test APK contains `app/src/androidTest/java/org/thunderdog/challegram/OrvioUiAudit.java`. It uses synthetic credentials on a disposable offline emulator, exercises native controllers and tests recovery from damaged encrypted settings.
+- [SIGNING_PHONE.md](SIGNING_PHONE.md) describes owner setup. Keep the private key out of Gradle, the source tree, logs, screenshots and published files.

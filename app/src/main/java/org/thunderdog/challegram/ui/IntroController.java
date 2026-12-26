@@ -833,6 +833,7 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
 
     textLayout = new TextLayout(context);
     textLayout.initWithController(this);
+    addThemeInvalidateListener(textLayout);
     textLayout.setContentDescription(getTitle(0) + ". " + getDesc(0));
     textLayout.prepare(getTitle(0), getTitle(1), getTitle(2), getTitle(3), getTitle(4), getTitle(5));
     textLayout.prepare(Screen.currentWidth(), getDesc(0), getDesc(1), getDesc(2), getDesc(3), getDesc(4), getDesc(5));
@@ -1442,7 +1443,7 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
     }
   }
 
-  private static class IntroPagerAdapter extends PagerAdapter {
+  private final class IntroPagerAdapter extends PagerAdapter {
     private final Context context;
 
     public IntroPagerAdapter (Context context) {
@@ -1460,7 +1461,9 @@ public class IntroController extends ViewController<Void> implements ViewPager.O
     public Object instantiateItem (ViewGroup container, int position) {
       if (contentViews[position] == null) {
         contentViews[position] = new FrameLayoutFix(context);
-        contentViews[position].addView(new PageArt(context, position),
+        PageArt art = new PageArt(context, position);
+        addThemeInvalidateListener(art);
+        contentViews[position].addView(art,
           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         contentViews[position].setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
       }

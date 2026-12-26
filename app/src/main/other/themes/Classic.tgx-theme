@@ -66,6 +66,8 @@ snackbarUpdate, tooltip: #483C32
 snackbarUpdateAction, tooltip_textLink: #FFD4AB
 snackbarUpdateText, tooltip_text: #FFFAF3
 textSelectionHighlight: #8C422440
+themeClassic: #914326
+themeNightBlue: #965333
 ticks: #00695F
 togglerActiveBackground: #C99479
 togglerPositiveBackground: #B1C8B7
