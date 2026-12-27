@@ -9,9 +9,9 @@ concurrency:
   group: orvio-owner-signature
   cancel-in-progress: false
 env:
-  BUILD_RUN: '52066434764'
-  BUILD_COMMIT: '1d3897683514599b73dd3ec4193027dda602c208'
-  APK_SHA256: '82c2c530d794fee9c942eb7741ccf9ac2a5148d103d1862910e54a281f50c135'
+  BUILD_RUN: '52081173127'
+  BUILD_COMMIT: '86d87a2524997d3c520fa18878935a598f386fc4'
+  APK_SHA256: '34452216179e4b929a9ccd50fdd445ed9b6440edba0626fa37566d8b6a092b1b'
   # Public SHA-256 of the owner's DER certificate. Keep the same pin on all upgrades.
   PINNED_CERT_SHA256: '924c305aab3f4273c77f9fef93fb06aee5c3d0ebbe4e63f7d48d9c61e07aa547'
 jobs:
@@ -64,7 +64,7 @@ jobs:
           echo "TOOLS=$tools" >> "$GITHUB_ENV"
           "$tools/apksigner" verify candidate.apk
           "$tools/aapt2" dump badging candidate.apk > original.txt
-          grep -F "package: name='dev.umar.tgclient' versionCode='1821300'" original.txt
+          grep -F "package: name='dev.umar.tgclient' versionCode='1822300'" original.txt
           if grep -Eq '^application-(debuggable|testOnly)' original.txt; then exit 1; fi
       - name: Check PKCS12 certificate and sign only with a pinned key
         id: owner
@@ -108,7 +108,7 @@ jobs:
             --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
             --key-pass env:ANDROID_KEY_PASSWORD --alignment-preserved true \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
-            --v4-signing-enabled false --out Orvio-1821.apk candidate.apk >/dev/null 2>&1 ||
+            --v4-signing-enabled false --out Unofficial-Telegram-Z-1822.apk candidate.apk >/dev/null 2>&1 ||
             { echo "::error::Signing failed. Check the key password and PKCS12 entry"; exit 1; }
           echo "expected=$expected" >> "$GITHUB_OUTPUT"
       - name: Verify certificate, unchanged content and alignment
@@ -118,7 +118,7 @@ jobs:
           EXPECTED: ${{ steps.owner.outputs.expected }}
         run: |
           set -euo pipefail
-          apk=Orvio-1821.apk
+          apk=Unofficial-Telegram-Z-1822.apk
           "$TOOLS/apksigner" verify --verbose --print-certs "$apk" > report.txt
           actual=$(sed -n 's/^.*certificate SHA-256 digest: //p' report.txt | sort -u)
           [[ "$actual" == "$EXPECTED" && "$actual" =~ ^[0-9a-f]{64}$ ]]
@@ -127,6 +127,7 @@ jobs:
           "$TOOLS/zipalign" -c -P 16 4 "$apk"
           "$TOOLS/aapt2" dump badging "$apk" > signed.txt
           cmp original.txt signed.txt
+          grep -Fx "application-label:'Unofficial Telegram Z'" signed.txt
           grep -Fx "native-code: 'arm64-v8a' 'armeabi-v7a'" signed.txt
           python3 - <<'PY'
           import hashlib, re, zipfile
@@ -134,7 +135,7 @@ jobs:
               with zipfile.ZipFile(path) as z:
                   return sorted((f.filename, hashlib.sha256(z.read(f)).digest()) for f in z.infolist()
                                 if not re.fullmatch(r'META-INF/[^/]+\.(?:SF|RSA|DSA|EC|MF)', f.filename, re.I))
-          assert contents("candidate.apk") == contents("Orvio-1821.apk")
+          assert contents("candidate.apk") == contents("Unofficial-Telegram-Z-1822.apk")
           PY
           sha256sum "$apk"
           echo "digest=$(sha256sum "$apk" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
@@ -142,7 +143,7 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: signed-orvio
-          path: Orvio-1821.apk
+          path: Unofficial-Telegram-Z-1822.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -170,33 +171,18 @@ jobs:
           DIGEST: ${{ needs.sign.outputs.digest }}
         run: |
           [[ $DIGEST =~ ^[a-f0-9]{64}$ ]]
-          echo "$DIGEST  Orvio-1821.apk" | sha256sum -c -
+          echo "$DIGEST  Unofficial-Telegram-Z-1822.apk" | sha256sum -c -
           mkdir -p baseline
-          # 1820 passed owner signing and Android 15; GitHub release tag creation was denied.
-          # Use the exact previous signed artifact delivered to the owner, not a new build.
-          previous=baseline/Orvio-1820.apk
-          gh run download 52064233268 --repo "$GITHUB_REPOSITORY" -n signed-orvio -D baseline
-          echo "a384b712757e3775e1d0a641bcc204499384c9e2154f33871135a735c0e033af  $previous" | sha256sum -c -
+          # Exact signed APK delivered to the owner, never rebuild the baseline.
+          previous=baseline/Orvio-1821.apk
+          gh run download 52071511857 --repo "$GITHUB_REPOSITORY" -n signed-orvio -D baseline
+          echo "a81594e736c47ae5b3f2ac6944e62561c0d5c61755864f76fffa6b73e3764aad  $previous" | sha256sum -c -
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          "$tools/apksigner" verify --print-certs "$previous" > previous.txt
+          "$tools/apksigner" verify --verbose --print-certs "$previous" > previous.txt
+          grep -Fx 'Number of signers: 1' previous.txt
+          grep -E '^Verified using v[23] scheme .*: true$' previous.txt | grep -c true | grep -x 2
           [[ $(sed -n 's/^.*certificate SHA-256 digest: //p' previous.txt | sort -u) == "$PINNED_CERT_SHA256" ]]
-          # The build commit's smoke test targets the previous upgrade pair.
-          # Adapt only the checked baseline and expected version in this isolated runner.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/startup-smoke.py")
-          s = p.read_text()
-          changes = [
-              ("baseline/Orvio-1818.apk", "baseline/Orvio-1820.apk"),
-              ("versionCode=1819300 ", "versionCode=1821300 "),
-              ("versionCode=1818300 ", "versionCode=1820300 "),
-              ("Owner-signed 1818 to 1819 upgrade", "Owner-signed 1820 to 1821 upgrade"),
-          ]
-          for old, new in changes:
-              assert s.count(old) == 1, old
-              s = s.replace(old, new)
-          p.write_text(s)
-          PY
+          "$tools/zipalign" -c -P 16 4 "$previous"
           bash scripts/emulator-smoke.sh
   publish:
     needs: [sign, android15]
@@ -217,22 +203,18 @@ jobs:
           DIGEST: ${{ needs.sign.outputs.digest }}
         run: |
           set -euo pipefail
-          apk=Orvio-1821.apk
-          tag=privacy-hotfix-1821
+          apk=Unofficial-Telegram-Z-1822.apk
+          tag=telegram-z-1822
           [[ $DIGEST =~ ^[a-f0-9]{64}$ ]]
           echo "$DIGEST  $apk" | sha256sum -c -
           gh run download "$BUILD_RUN" -n orvio-screens -D screens
-          zip -qj Orvio-screens.zip screens/*.png
+          zip -qj Telegram-Z-screens.zip screens/*.png
           cat > notes.md <<NOTES
-          Orvio · неофициальный клиент Telegram на основе Telegram X, GPLv3. Android 7.0+, ARM64 и ARMv7. Экспериментальная сборка без конфигурации Firebase. Возможны ограничения уведомлений.
+          Unofficial Telegram Z · неофициальный клиент Telegram на основе Telegram X, GPLv3. Android 7.0+, ARM64 и ARMv7. Сборка без конфигурации Firebase. Возможны ограничения уведомлений.
 
-          Перехват удержания перенесён на уровень главного экрана; устранена зависимость от временного кеша списка чатов. Добавлена регрессионная проверка трёх повторных открытий и коротких нажатий. Проверка жеста на реальном аккаунте и Redmi остаётся открытой.
+          Установите APK поверх версии 1821 без удаления приложения. На эмуляторе Android 15 проверены обновление с сохранением зашифрованных настроек API и повторный запуск. Установленные чаты реального аккаунта, биометрия и HyperOS требуют проверки на устройстве.
 
-          Для входа в приватное пространство удерживайте заголовок «Telegram» над списком чатов две секунды. Добавление и возврат доступны через удержание чата. Внутри можно настроить PIN и биометрию. Без PIN вход свободный.
-
-          Скрытие действует только локально в этом клиенте. Другие устройства продолжают получать сообщения. Защита не меняет шифрование Telegram.
-
-          Устанавливайте поверх подписанной владельцем версии 1820 без удаления приложения. Проверены обновление с сохранением локальных настроек API, повторная установка и автономный запуск на эмуляторе Android 15. Вход в реальный аккаунт и биометрия на физическом устройстве требуют отдельной проверки. Снимки показывают тестовые данные.
+          Новая иконка и название. В приватном пространстве исправлена фильтрация счётчиков в меню. Скрытие действует только в этом клиенте, другие устройства по-прежнему получают сообщения. Снимки интерфейса показывают тестовые данные.
 
           [Сборка и тесты]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$BUILD_RUN) · [Подпись и запуск]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)
 
@@ -245,7 +227,7 @@ jobs:
           else
             gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$BUILD_COMMIT" --silent
           fi
-          gh release create "$tag" "$apk" Orvio-screens.zip --verify-tag --prerelease \
-            --title 'Orvio · PRIVACY HOTFIX · 1821' --notes-file notes.md
+          gh release create "$tag" "$apk" Telegram-Z-screens.zip --verify-tag --prerelease \
+            --title 'Unofficial Telegram Z · 1822' --notes-file notes.md
           curl -fsSL --retry 4 --retry-all-errors "$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/$apk" -o public.apk
           echo "$DIGEST  public.apk" | sha256sum -c -
