@@ -1,1 +1,1 @@
-Sign the verified Orvio 1820 PRIVACY HOTFIX upgrade from CI 51995444254.
+Sign the verified Orvio 1821 privacy gesture fix from CI 52066434764; verify upgrade from the owner-signed 1820 artifact.
