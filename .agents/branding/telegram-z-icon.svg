@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D17A56"/>
+      <stop offset="100%" stop-color="#974429"/>
+    </linearGradient>
+  </defs>
+  <circle cx="54" cy="54" r="54" fill="url(#copper)"/>
+  <!-- Original folded glider geometry; broad swept wings and a clipped rear flap. -->
+  <path d="M23 48 Q21 47 23 45 L79 28 Q82 27 81 30 L67 77 Q66 79 63 77 L50 64 L42 70 Q39 72 39 69 L36 56 Z" fill="#FFFDF8"/>
+  <path d="M36 56 L75 32 L47 59 L42 70 Q39 72 39 69 Z" fill="#CFDDE2"/>
+  <path d="M47 59 L50 64 L42 70 Q39 72 39 69 Z" fill="#A8BFCA"/>
+  <path d="M47 59 L75 32 L67 77 Q66 79 63 77 Z" fill="#FDFEFF"/>
+</svg>
