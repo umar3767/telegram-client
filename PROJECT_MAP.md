@@ -1,4 +1,4 @@
-# Orvio source map
+# Unofficial Telegram Z source map
 
 Telegram X v0.29.1.1817 at 2258d6dbb5c2a163dd017a1607dce3b783292502. Upstream README and setup entry point are preserved as UPSTREAM.md and scripts/upstream-setup.sh. See LICENSE (GPLv3) and submodule licenses.
 
@@ -18,7 +18,7 @@ Telegram X v0.29.1.1817 at 2258d6dbb5c2a163dd017a1607dce3b783292502. Upstream RE
 - Client and account lifecycle in telegram/Tdlib.java, telegram/TdlibAccount.java and telegram/TdlibManager.java.
 - Notifications in telegram/TdlibNotificationManager.java. Local settings in unsorted/Settings.java.
 
-## Orvio interface
+## Interface
 
 - App identity defaults live in `local.properties.sample`. The launcher uses `app/src/main/res/drawable/orvio_{mark,symbol}.xml` and the adaptive icons in `app/src/sinceOreo`.
 - Before TDLib starts, `ApiSetupActivity.kt` uses `app/src/main/res/layout/api_setup.xml`, `values*/orvio.xml` and the field and action drawables. In the client, the built-in palettes are `app/src/main/other/themes/{Classic,Night Blue}.tgx-theme`. Run `python3 scripts/check-design.py` for text contrast.
@@ -42,10 +42,14 @@ Paths below are relative to `app/src/main/java/org/thunderdog/challegram/` unles
 - `privacy/PrivateAccess.kt` validates foreground, account and generation, presents PIN and biometric prompts and clears transient access. `privacy/PrivateController.java` uses the existing settings and chat rows. Chat actions live in `telegram/TdlibUi.java`. Lifecycle, navigation, saved state and screen capture guards are in `{BaseActivity,MainActivity}.java`, `navigation/NavigationController.java`, `widget/PopupLayout.java` and `ui/MessagesController.java`.
 - `privacy/PrivateChats.kt` defines the common visibility predicate and derives local counters from TDLib snapshots. List and folder consumers include `telegram/TdlibChatList{,Slice}.java`, `data/TGChat.java` and `ui/{Chats,EditChatFolder,SelectChats,Main}Controller.java`. Search and suggestions use `component/dialogs/SearchManager.java`, `helper/InlineSearchContext.java`, `component/attach/MediaBottomInlineBotsController.java` and `ui/{Contacts,CallList,Share}Controller.java`.
 - Check notifications, badge counts and external actions together in `telegram/Tdlib{,Manager,BadgeCounter,NotificationGroup,NotificationHelper,NotificationManager,NotificationStyle}.java`. Locked chats cannot be implicitly opened from links or notification actions. The underlying Telegram chat, folder membership and read state remain server-managed.
-- JVM checks live in `app/src/test/java/org/thunderdog/challegram/privacy/PrivacyTest.kt`. Android checks are in `app/src/androidTest/java/org/thunderdog/challegram/{OrvioUiAudit.java,PrivacyChecks.kt}`. `scripts/startup-smoke.py` in signed mode installs the owner-signed 1818 baseline, saves an offline fixture, upgrades to 1819 with data retained and reinstalls it.
+- JVM checks live in `app/src/test/java/org/thunderdog/challegram/privacy/PrivacyTest.kt`. Android checks are in `app/src/androidTest/java/org/thunderdog/challegram/{OrvioUiAudit.java,PrivacyChecks.kt}`. `scripts/startup-smoke.py` in signed mode installs the owner-signed 1821 baseline, saves an offline fixture, upgrades to 1822 with data retained and reinstalls it.
 
 - 1821 gesture routing: `MainActivity.dispatchTouchEvent` calls `navigation/HeaderView.observePrivateHold` before parent dispatch; `privacy/TitleGesture.kt` owns the sequence; `ui/MainController.canOpenPrivateSpace` validates the selected pager page, foreground and overlay state. Repeated gesture test: `PrivacyChecks.kt`.
 
-## FINAL AUDIT + BRANDING preparation
-- Read `FINAL_AUDIT_BRIEF.md` for scoped final audit, branding, signing and owner acceptance requirements. Selected copper icon reference is `.agents/branding/telegram-z-icon.png` with editable source `.agents/branding/telegram-z-icon.svg`; they are design references, not runtime assets.
-- Brand label in `local.properties.sample`, `app/build.gradle.kts`, first-run `app/src/main/res/values/api_setup.xml`; launcher resources in `app/src/main/res/drawable/orvio_{mark,symbol}.xml`, `app/src/main/res/mipmap-anydpi-v21/` and `app/src/sinceOreo/res/mipmap-anydpi-v26/`. APK label assertions in `scripts/check-debug-apk.sh` and smoke script where applicable. Keep stable resource identifiers, storage aliases and package.
+## FINAL AUDIT · Unofficial Telegram Z 1822
+
+- [Brief](FINAL_AUDIT_BRIEF.md) and approved [SVG](.agents/branding/telegram-z-icon.svg). The application and launcher share the label from `local.properties.sample` via `app/build.gradle.kts`. `app/src/main/res/values/{api_setup,strings}.xml` contains the intro brand. English and Russian setup and private-space strings are in `values/` and `values-ru/`. Internal resource names, package, sign workflow, Android Keystore aliases and version 1 data layouts stay compatible with Orvio.
+- `app/src/main/res/drawable/orvio_symbol.xml` holds the four SVG paths. `orvio_mark.xml` renders the legacy/first-run mark. `telegram_z_copper.xml` and `telegram_z_mono.xml` supply the gradient and silhouette. The two insets in `drawable-v26/` keep the symbol in the adaptive mask. See `app/src/sinceOreo/res/mipmap-anydpi-v26/` for both adaptive definitions and `app/src/main/res/mipmap-*/` for legacy, round and small notification resources.
+- `MainActivity.java` and `telegram/TdlibUi.java` guard incoming notifications and completion callbacks. Check `telegram/Tdlib.java` for filtered menu state, `data/TGStorageStats.java` for named cache rows and `telegram/TdlibSettingsManager.java` for notification diagnostics. `ApiSession.kt` and `ApiVault.kt` handle recovery and atomic API settings writes.
+- `app/src/androidTest/java/org/thunderdog/challegram/BrandChecks.kt` inspects installed launcher resources and measures the empty setup layout at 320 dp and 130% font scale. `PrivacyChecks.kt` exercises the actual title widgets, encrypted records, locked entry, counters and cache rows. `scripts/check-debug-apk.sh` checks the candidate package, label, delivery flags, ABI and alignment.
+- Release 1822 uses [candidate 86d87a2](https://github.com/umar3767/telegram-client/actions/runs/52081173127) and [signing 49aca0a](https://github.com/umar3767/telegram-client/actions/runs/52084161163). [Download APK](https://github.com/umar3767/telegram-client/releases/download/telegram-z-1822/Unofficial-Telegram-Z-1822.apk). Digests, checks and remaining real-device cases are in [PROGRESS.md](PROGRESS.md).
