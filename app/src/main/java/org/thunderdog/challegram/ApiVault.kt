@@ -47,6 +47,10 @@ internal class ApiVault(context: Context) {
     cipher.init(Cipher.ENCRYPT_MODE, key)
     check(cipher.iv.size == 12)
     val encrypted = cipher.doFinal("${pair.id}:${pair.hash}".encodeToByteArray())
+    // Check Keystore access before replacing the last usable record.
+    val verify = Cipher.getInstance("AES/GCM/NoPadding")
+    verify.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, cipher.iv))
+    check(verify.doFinal(encrypted).decodeToString() == "${pair.id}:${pair.hash}")
     val out = file.startWrite()
     try {
       out.write(cipher.iv)

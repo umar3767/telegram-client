@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger
 object PrivacyChecks {
   @JvmStatic fun checkAll(test: Instrumentation, activity: MainActivity, td: Tdlib) {
     val base = test.targetContext
+    check(!td.chatTitle(Tdlib.CLOUD_RESOURCES_CHAT_ID).isNullOrEmpty())
     val dir = java.nio.file.Files.createTempDirectory(base.cacheDir.toPath(), "space-audit").toFile()
     val isolated = object : ContextWrapper(base) { override fun getNoBackupFilesDir(): File = dir }
     try {
@@ -50,6 +51,23 @@ object PrivacyChecks {
       check(!PrivateChats.visible(a, chat) && PrivateChats.visible(b, chat))
       // Link and notification routes must fail closed while an account is unresolved.
       check(!PrivateAccess.allowed(td, chat))
+      val photo = TdApi.StorageStatisticsByFileType(TdApi.FileTypePhoto(), 123L, 1)
+      val entry = TdApi.StorageStatisticsByChat(chat, 123L, 1, arrayOf(photo))
+      val stats = org.thunderdog.challegram.data.TGStorageStats(td,
+        TdApi.StorageStatistics(123L, 1, arrayOf(entry)))
+      check(stats.chatList.isEmpty() && stats.totalFilesEntry.size == 123L)
+      check(stats.otherChatsEntry.excludeChatIds.contentEquals(longArrayOf(chat)))
+      val done = CountDownLatch(1)
+      val params = org.thunderdog.challegram.telegram.TdlibUi.ChatOpenParameters().onDone { done.countDown() }
+      td.ui().openChat(org.thunderdog.challegram.telegram.TdlibContext(activity, td), privateChat, params)
+      check(done.await(5, TimeUnit.SECONDS))
+      check(PrivateChats.adjusted(raw, folder, hidden.chats, { null }, { false }).chatCount == 0)
+      privateChat.isMarkedAsUnread = true
+      privateChat.unreadCount = 0
+      val onlyPrivate = TdlibCounter(1, 1, 1, 1, 1, 0, 0)
+      val filtered = PrivateChats.adjusted(onlyPrivate, archive, hidden.chats, { privateChat }, { true })
+      check(filtered.totalChatCount == 0 && filtered.chatCount == 0 && filtered.markedAsUnreadCount == 0)
+      check(onlyPrivate.totalChatCount == 1 && onlyPrivate.chatCount == 1)
       val restored = PrivateVault.state(a)!!
       check(restored.hasPin && restored.attempt(digits, 1L).retryAt == 0L)
       digits.fill('0')
@@ -155,7 +173,7 @@ object PrivacyChecks {
     }
     check(shortClicks.get() == 1 && customCount.get() == 0)
     // Repeat without restarting the activity; every new DOWN must re-arm the gesture.
-    repeat(3) { attempt ->
+    repeat(8) { attempt ->
       val customStart = SystemClock.uptimeMillis()
       test.runOnMainSync { customTouch(MotionEvent.ACTION_DOWN, customStart) }
       check(customFired.tryAcquire(10, TimeUnit.SECONDS))

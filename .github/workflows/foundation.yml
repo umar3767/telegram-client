@@ -40,7 +40,7 @@ jobs:
           assert int(suite.get("tests")) >= 5 and all(suite.get(k) == "0" for k in ("skipped", "errors", "failures"))
           print(suite.get("tests"), "credential regression tests passed")
           suite = ElementTree.parse("app/build/test-results/testLatestUniversalDebugUnitTest/TEST-org.thunderdog.challegram.privacy.PrivacyTest.xml").getroot()
-          assert int(suite.get("tests")) >= 5 and all(suite.get(k) == "0" for k in ("skipped", "errors", "failures"))
+          assert int(suite.get("tests")) >= 6 and all(suite.get(k) == "0" for k in ("skipped", "errors", "failures"))
           print(suite.get("tests"), "privacy regression tests passed")
           PY
       - name: Verify non-debuggable candidate

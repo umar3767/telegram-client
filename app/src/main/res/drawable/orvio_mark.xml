@@ -1,4 +1,8 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item><shape><solid android:color="@color/orvio_ink"/><corners android:radius="14dp"/></shape></item>
-  <item android:drawable="@drawable/orvio_symbol"/>
+  <item>
+    <shape android:shape="oval">
+      <gradient android:angle="270" android:startColor="#D17A56" android:endColor="#974429" />
+    </shape>
+  </item>
+  <item android:drawable="@drawable/orvio_symbol" />
 </layer-list>

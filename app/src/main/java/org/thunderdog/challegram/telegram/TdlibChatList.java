@@ -250,9 +250,11 @@ public final class TdlibChatList implements Comparator<TdlibChatList.Entry> {
   public void iterate (RunnableData<TdApi.Chat> callback, int limit, RunnableInt limitExceededCallback) {
     int count = 0;
     synchronized (list) {
-      int visible = count(chat -> PrivateChats.visible(tdlib, chat.id));
+      // A preview only needs the first few entries when no local filter applies.
+      boolean restricted = PrivateChats.restricted(tdlib.account());
+      int visible = restricted ? count(chat -> PrivateChats.visible(tdlib, chat.id)) : list.size();
       for (Entry entry : list) {
-        if (!PrivateChats.visible(tdlib, entry.chat.id)) continue;
+        if (restricted && !PrivateChats.visible(tdlib, entry.chat.id)) continue;
         callback.runWithData(entry.chat);
         if (++count >= limit && visible > count) {
           limitExceededCallback.runWithInt(visible - count);

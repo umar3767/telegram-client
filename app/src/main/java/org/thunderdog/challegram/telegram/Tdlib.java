@@ -3251,7 +3251,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     if (chat != null) {
       return chatTitle(chat, allowSavedMessages, shorten);
     }
-    if (chatId == CLOUD_RESOURCES_CHAT_ID && ".".equals(chat.title)) {
+    if (chatId == CLOUD_RESOURCES_CHAT_ID) {
       return Lang.getString(R.string.EmojiSets);
     }
     final long userId = chatUserId(chatId);
@@ -9536,7 +9536,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
 
   @AnyThread
   public boolean hasArchivedChats () {
-    return getTotalChatsCount(ChatPosition.CHAT_LIST_ARCHIVE) > 0;
+    return PrivateChats.counter(this, ChatPosition.CHAT_LIST_ARCHIVE, getCounter(ChatPosition.CHAT_LIST_ARCHIVE)).totalChatCount > 0;
   }
 
   @AnyThread
@@ -9551,7 +9551,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
 
   @AnyThread
   public boolean hasUnreadChats (@NonNull TdApi.ChatList chatList) {
-    return getCounter(chatList).chatCount > 0;
+    return PrivateChats.counter(this, chatList, getCounter(chatList)).chatCount > 0;
   }
 
   @AnyThread

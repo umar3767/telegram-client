@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <string name="language_continueInLanguage">Continue in English</string>
 
-  <string name="Page1Title">Orvio</string>
+  <string name="Page1Title">Unofficial Telegram Z</string>
   <string name="Page2Title">Quick replies</string>
   <string name="Page3Title">Cloud storage</string>
   <string name="Page4Title">Chat folders</string>

@@ -1,6 +1,30 @@
 <resources>
-  <string name="space_notice">%1$sЧаты скрыты только в этом клиенте. Другие устройства по-прежнему получают сообщения. %2$s</string>
-  <string name="space_no_pin">"Без PIN вход свободный. "</string>
-  <string name="space_add">Чтобы добавить чат, удерживайте его в общем списке.</string>
-  <string name="space_restore">Удерживайте чат, чтобы вернуть его в общий список.</string>
+  <string name="space_notice">%1$sChats are hidden only in this client. Other devices still receive messages. %2$s</string>
+  <string name="space_no_pin">"Anyone can open this space without a PIN. "</string>
+  <string name="space_add">To add a chat, press and hold it in your chat list.</string>
+  <string name="space_restore">Press and hold a chat to return it to your chat list.</string>
+  <string name="space_title">Private chats</string>
+  <string name="space_protection">Private space security</string>
+  <string name="space_pin_on">PIN enabled</string>
+  <string name="space_pin_off">No PIN</string>
+  <string name="space_return">Return to the chat list</string>
+  <string name="space_missing">Chat unavailable</string>
+  <string name="space_move">Move to private chats</string>
+  <string name="space_error">Storage unavailable. Your data is unchanged.</string>
+  <string name="space_length">6 to 12 digits</string>
+  <string name="space_invalid">Enter 6 to 12 digits</string>
+  <string name="space_unlock">Private space PIN</string>
+  <string name="space_wrong">Incorrect PIN</string>
+  <string name="space_biometric">Private space</string>
+  <string name="space_fallback">Use PIN</string>
+  <string name="space_change">Change PIN</string>
+  <string name="space_set">Set PIN</string>
+  <string name="space_disable">Turn off PIN and biometrics</string>
+  <string name="space_bio_off">Turn off biometrics</string>
+  <string name="space_bio_on">Turn on biometrics</string>
+  <string name="space_new">New PIN</string>
+  <string name="space_confirm">Confirm PIN</string>
+  <string name="space_mismatch">PINs do not match</string>
+  <string name="space_bio_error">Biometrics unavailable or authentication cancelled</string>
+  <string name="space_retry">Try again in %1$d s</string>
 </resources>

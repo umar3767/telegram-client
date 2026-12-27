@@ -20,7 +20,10 @@ if [[ ${1:-} == --candidate ]]; then
     echo 'Refusing a debuggable or test-only candidate' >&2
     exit 1
   fi
-  grep -F "application-label:'Orvio'" <<<"$badging"
+  grep -F "application-label:'Unofficial Telegram Z'" <<<"$badging"
+  grep -F "versionCode='1822300'" <<<"$badging"
+  grep -Fx "native-code: 'arm64-v8a' 'armeabi-v7a'" <<<"$badging"
+  grep -F "application: label='Unofficial Telegram Z'" <<<"$badging"
 else
   grep '^application-debuggable' <<<"$badging"
 fi

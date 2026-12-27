@@ -15,6 +15,7 @@ import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.thunderdog.challegram.R
 import org.thunderdog.challegram.BaseActivity
 import org.thunderdog.challegram.BaseApplication
 import org.thunderdog.challegram.navigation.ViewController
@@ -28,7 +29,7 @@ import javax.crypto.SecretKey
 
 /** Only a live foreground controller can authorize entry. Nothing is saved to a Bundle. */
 object PrivateAccess {
-  private var session = java.lang.ref.WeakReference<PrivateController>(null)
+  @Volatile private var session = java.lang.ref.WeakReference<PrivateController>(null)
   private var active: PrivateController?
     get() = session.get()
     set(value) { session = java.lang.ref.WeakReference(value) }
@@ -80,7 +81,7 @@ object PrivateAccess {
     fun valid() = token == generation && owner != 0L && owner == PrivateChats.owner(td) &&
       !source.isDestroyed && td.isAuthorized && UI.isResumed() && !activity.isFinishing && !activity.isDestroyed &&
       activity.navigation().currentStackItem === source && td.context().current() === td
-    fun error(text: String = "Хранилище недоступно. Данные сохранены без изменений.") {
+    fun error(text: String = activity.getString(R.string.space_error)) {
       if (token == generation) Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
     }
     fun update(state: SpaceState, transform: (SpaceState) -> SpaceState, done: (SpaceState) -> Unit) {
@@ -115,7 +116,7 @@ object PrivateAccess {
         }
         setSingleLine()
       }
-      val d = dialog(AlertDialog.Builder(activity).setTitle(title).setMessage("От 6 до 12 цифр")
+      val d = dialog(AlertDialog.Builder(activity).setTitle(title).setMessage(activity.getString(R.string.space_length))
         .setView(input).setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton(android.R.string.ok, null))
       d.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
@@ -124,7 +125,7 @@ object PrivateAccess {
         input.text.clear()
         if (pin.size < 6 || pin.any { it !in '0'..'9' }) {
           pin.fill('0')
-          input.error = "Введите от 6 до 12 цифр"
+          input.error = activity.getString(R.string.space_invalid)
         } else {
           d.dismiss()
           if (valid()) submit(pin) else pin.fill('0')
@@ -138,11 +139,11 @@ object PrivateAccess {
       fun fallback() {
         if (!valid()) return
         val wait = state.retryAt - System.currentTimeMillis()
-        if (wait > 0) { error("Повторите через ${(wait + 999) / 1000} с"); return }
-        pin("PIN приватного пространства") { digits ->
+        if (wait > 0) { error(activity.getString(R.string.space_retry, (wait + 999) / 1000)); return }
+        pin(activity.getString(R.string.space_unlock)) { digits ->
           update(state, {
             try { it.attempt(digits, System.currentTimeMillis()) } finally { digits.fill('0') }
-          }) { if (it.retryAt == 0L) done(it) else error("Неверный PIN") }
+          }) { if (it.retryAt == 0L) done(it) else error(activity.getString(R.string.space_wrong)) }
         }
       }
       if (state.biometric && Build.VERSION.SDK_INT >= 28)
@@ -178,8 +179,8 @@ object PrivateAccess {
           result(ok)
         }
         try {
-          val biometric = BiometricPrompt.Builder(activity).setTitle("Приватное пространство")
-            .setNegativeButton("Использовать PIN", activity.mainExecutor) { _, _ -> finish(false) }.build()
+          val biometric = BiometricPrompt.Builder(activity).setTitle(activity.getString(R.string.space_biometric))
+            .setNegativeButton(activity.getString(R.string.space_fallback), activity.mainExecutor) { _, _ -> finish(false) }.build()
           biometric.authenticate(BiometricPrompt.CryptoObject(cipher), signal, activity.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
               override fun onAuthenticationSucceeded(auth: BiometricPrompt.AuthenticationResult) {
@@ -242,20 +243,20 @@ object PrivateAccess {
     if (active !== controller) return
     val r = Request(controller)
     val state = PrivateVault.state(r.owner) ?: return r.error()
-    val items = mutableListOf(if (state.hasPin) "Изменить PIN" else "Установить PIN")
+    val items = mutableListOf(if (state.hasPin) r.activity.getString(R.string.space_change) else r.activity.getString(R.string.space_set))
     if (state.hasPin) {
-      items.add("Отключить PIN и биометрию")
-      if (Build.VERSION.SDK_INT >= 28) items.add(if (state.biometric) "Отключить биометрию" else "Включить биометрию")
+      items.add(r.activity.getString(R.string.space_disable))
+      if (Build.VERSION.SDK_INT >= 28) items.add(if (state.biometric) r.activity.getString(R.string.space_bio_off) else r.activity.getString(R.string.space_bio_on))
     }
     val updated: (SpaceState) -> Unit = { controller.refresh() }
-    r.dialog(AlertDialog.Builder(r.activity).setTitle("Защита пространства")
+    r.dialog(AlertDialog.Builder(r.activity).setTitle(r.activity.getString(R.string.space_protection))
       .setItems(items.toTypedArray()) { _, index ->
         when (index) {
-          0 -> r.pin("Новый PIN") { first ->
-            r.pin("Повторите PIN") { second ->
+          0 -> r.pin(r.activity.getString(R.string.space_new)) { first ->
+            r.pin(r.activity.getString(R.string.space_confirm)) { second ->
               val same = first.contentEquals(second)
               first.fill('0')
-              if (!same) { second.fill('0'); r.error("PIN не совпадают") }
+              if (!same) { second.fill('0'); r.error(r.activity.getString(R.string.space_mismatch)) }
               else r.update(state, { try { it.setPin(second) } finally { second.fill('0') } }, updated)
             }
           }
@@ -263,7 +264,7 @@ object PrivateAccess {
           2 -> if (state.biometric) r.update(state, { it.biometrics(false) }, updated)
             else if (Build.VERSION.SDK_INT >= 28) r.biometric { ok ->
               if (ok) r.update(state, { it.biometrics(true) }, updated)
-              else r.error("Биометрия недоступна или вход отменён")
+              else r.error(r.activity.getString(R.string.space_bio_error))
             }
         }
       }.setNegativeButton(android.R.string.cancel, null))

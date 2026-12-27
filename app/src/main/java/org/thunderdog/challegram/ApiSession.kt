@@ -42,10 +42,8 @@ object ApiSession {
     BaseApplication.scope.launch {
       try {
         withContext(Dispatchers.IO) {
-          if (previous == State.STORAGE_ERROR) {
-            vault = ApiVault(context)
-            vault.reset()
-          }
+          // Keep the previous ciphertext and key until the atomic replacement succeeds.
+          if (previous == State.STORAGE_ERROR) vault = ApiVault(context)
           vault.save(pair)
         }
         current = pair

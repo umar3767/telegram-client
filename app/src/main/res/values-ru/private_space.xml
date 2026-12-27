@@ -1,0 +1,30 @@
+<resources>
+  <string name="space_notice">%1$sЧаты скрыты только в этом клиенте. Другие устройства по-прежнему получают сообщения. %2$s</string>
+  <string name="space_no_pin">"Без PIN вход свободный. "</string>
+  <string name="space_add">Чтобы добавить чат, удерживайте его в общем списке.</string>
+  <string name="space_restore">Удерживайте чат, чтобы вернуть его в общий список.</string>
+  <string name="space_title">Приватные чаты</string>
+  <string name="space_protection">Защита пространства</string>
+  <string name="space_pin_on">PIN включён</string>
+  <string name="space_pin_off">Без PIN</string>
+  <string name="space_return">Вернуть в общий список</string>
+  <string name="space_missing">Чат недоступен</string>
+  <string name="space_move">В приватные чаты</string>
+  <string name="space_error">Хранилище недоступно. Данные сохранены без изменений.</string>
+  <string name="space_length">От 6 до 12 цифр</string>
+  <string name="space_invalid">Введите от 6 до 12 цифр</string>
+  <string name="space_unlock">PIN приватного пространства</string>
+  <string name="space_wrong">Неверный PIN</string>
+  <string name="space_biometric">Приватное пространство</string>
+  <string name="space_fallback">Использовать PIN</string>
+  <string name="space_change">Изменить PIN</string>
+  <string name="space_set">Установить PIN</string>
+  <string name="space_disable">Отключить PIN и биометрию</string>
+  <string name="space_bio_off">Отключить биометрию</string>
+  <string name="space_bio_on">Включить биометрию</string>
+  <string name="space_new">Новый PIN</string>
+  <string name="space_confirm">Повторите PIN</string>
+  <string name="space_mismatch">PIN не совпадают</string>
+  <string name="space_bio_error">Биометрия недоступна или вход отменён</string>
+  <string name="space_retry">Повторите через %1$d с</string>
+</resources>

@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@color/orvio_ink" />
-  <foreground android:drawable="@drawable/orvio_symbol" />
-  <!--suppress AndroidElementNotAllowed --> <monochrome android:drawable="@drawable/orvio_symbol" />
+  <background android:drawable="@drawable/telegram_z_copper" />
+  <foreground android:drawable="@drawable/telegram_z_adaptive" />
+  <monochrome android:drawable="@drawable/telegram_z_themed" />
 </adaptive-icon>

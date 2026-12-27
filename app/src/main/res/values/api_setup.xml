@@ -1,16 +1,16 @@
 <resources>
-  <string name="api_title">Доступ к Telegram</string>
-  <string name="api_help">Введите данные своего приложения из раздела API development tools.</string>
+  <string name="api_title">Telegram access</string>
+  <string name="api_help">Enter the details of your app from API development tools.</string>
   <string name="api_link" translatable="false">https://my.telegram.org/apps</string>
-  <string name="orvio_brand">Orvio</string>
-  <string name="orvio_caption">Неофициальный клиент Telegram</string>
-  <string name="api_local">Ключи шифруются и хранятся только на этом устройстве.</string>
+  <string name="orvio_brand" translatable="false">Unofficial Telegram Z</string>
+  <string name="orvio_caption">Unofficial Telegram client</string>
+  <string name="api_local">Your keys are encrypted and stored only on this device.</string>
   <string name="api_id_hint">API ID</string>
-  <string name="api_hash_hint">API Hash · 32 символа</string>
-  <string name="api_continue">Сохранить и продолжить</string>
-  <string name="api_invalid">Укажите положительный числовой API ID и API Hash из 32 символов 0–9 и a–f.</string>
-  <string name="api_rejected">Telegram отклонил данные приложения. Проверьте API ID и API Hash и введите их заново.</string>
-  <string name="api_storage_error">Защищённое хранилище недоступно. Разблокируйте устройство и повторите попытку. При сохранении прежняя запись будет заменена.</string>
-  <string name="api_saving">Сохранение…</string>
-  <string name="api_offline">Нет подключения. Подключитесь к интернету и повторите попытку.</string>
+  <string name="api_hash_hint">API Hash · 32 characters</string>
+  <string name="api_continue">Save and continue</string>
+  <string name="api_invalid">Enter a positive numeric API ID and a 32-character API Hash using 0–9 and a–f.</string>
+  <string name="api_rejected">Telegram rejected these credentials. Check the API ID and API Hash and try again.</string>
+  <string name="api_storage_error">Secure storage is unavailable. Unlock your device and try again. Saving replaces the previous entry.</string>
+  <string name="api_saving">Saving…</string>
+  <string name="api_offline">You are offline. Connect to the internet and try again.</string>
 </resources>

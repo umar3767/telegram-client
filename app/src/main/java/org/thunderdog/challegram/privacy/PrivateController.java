@@ -31,7 +31,7 @@ public final class PrivateController extends ViewController<Void> {
   }
 
   @Override public int getId() { return R.id.controller_privateSpace; }
-  @Override public CharSequence getName() { return "Приватные чаты"; }
+  @Override public CharSequence getName() { return context.getString(R.string.space_title); }
   @Override protected int getBackButton() { return BackHeaderButton.TYPE_BACK; }
   @Override public boolean shouldDisallowScreenshots() { return true; }
 
@@ -42,7 +42,7 @@ public final class PrivateController extends ViewController<Void> {
     settings = new SettingView(context, tdlib);
     settings.setType(SettingView.TYPE_SETTING);
     settings.setIcon(R.drawable.baseline_lock_24);
-    settings.setName("Защита пространства");
+    settings.setName(context.getString(R.string.space_protection));
     settings.setOnClickListener(v -> PrivateAccess.settings(this));
     root.addView(settings, -1, Screen.dp(60));
     notice = new TextView(context);
@@ -65,7 +65,7 @@ public final class PrivateController extends ViewController<Void> {
   public void refresh() {
     if (isDestroyed() || notice == null) return;
     boolean pin = PrivateAccess.pinEnabled(owner);
-    settings.setData(pin ? "PIN включён" : "Без PIN");
+    settings.setData(pin ? context.getString(R.string.space_pin_on) : context.getString(R.string.space_pin_off));
     notice.setText(context.getString(R.string.space_notice,
       pin ? "" : context.getString(R.string.space_no_pin),
       context.getString(ids.length == 0 ? R.string.space_add : R.string.space_restore)));
@@ -96,7 +96,7 @@ public final class PrivateController extends ViewController<Void> {
       view.setOnLongClickListener(v -> {
         final long chatId = id;
         showOptions(null, new int[]{R.id.btn_privateSpace, R.id.btn_cancel},
-          new String[]{"Вернуть в общий список", "Отмена"}, null,
+          new String[]{context.getString(R.string.space_return), context.getString(android.R.string.cancel)}, null,
           new int[]{R.drawable.baseline_unarchive_24, R.drawable.baseline_cancel_24}, (item, action) -> {
             if (action == R.id.btn_privateSpace) PrivateAccess.move(PrivateController.this, chatId, false);
             return true;
@@ -119,7 +119,7 @@ public final class PrivateController extends ViewController<Void> {
     @Override public void onBindViewHolder(Row row, int index) {
       row.id = ids[index];
       row.view.setChat(null);
-      row.view.setTitle("Чат недоступен");
+      row.view.setTitle(context.getString(R.string.space_missing));
       row.view.setSubtitle("");
       row.view.setUnreadCount(0, false, false);
       TdApi.Chat chat = tdlib.chat(row.id);

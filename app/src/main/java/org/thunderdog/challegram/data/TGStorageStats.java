@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.data;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.util.SparseIntArray;
 
 import androidx.annotation.NonNull;
@@ -140,7 +141,8 @@ public class TGStorageStats {
     for (int i = 0; i < size; i++) {
       Entry entry = chatEntries.valueAt(i);
       if (!entry.isEmpty()) {
-        chatList.add(entry);
+        // Keep hidden chats out of both the named rows and the "other chats" cleanup target.
+        if (PrivateChats.visible(tdlib, entry.getId())) chatList.add(entry);
         chatIds.append(entry.getId());
       }
     }

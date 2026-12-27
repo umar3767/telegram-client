@@ -15,6 +15,7 @@
 package org.thunderdog.challegram;
 
 import org.thunderdog.challegram.privacy.PrivateAccess;
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -749,7 +750,7 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
     }
 
     if (Log.checkLogLevel(Log.LEVEL_INFO)) {
-      Log.i("handleIntent action=%s intent=%s fromCreate=%b stackSize=%d", action, intent, fromCreate, navigation != null ? navigation.getStackSize() : -1);
+      Log.i("handleIntent fromCreate=%b stackSize=%d", fromCreate, navigation != null ? navigation.getStackSize() : -1);
     }
 
     // Custom
@@ -781,6 +782,7 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
 
     if (action.startsWith(Intents.ACTION_OPEN_CHAT)) {
       int accountId = intent.getIntExtra("account_id", TdlibAccount.NO_ID);
+      if (!TdlibManager.instance().hasAccount(accountId)) return false;
       long chatId = intent.getLongExtra("chat_id", 0);
       if (chatId == 0) {
         long localChatId = intent.getLongExtra("local_id", 0);
@@ -793,7 +795,7 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
         openMessagesController(accountId, chatId, messageId);
         return true;
       } else {
-        Log.e("Cannot open chat, no information found: %s", intent);
+        Log.e("Cannot open chat, no information found");
       }
       return false;
     }
@@ -874,7 +876,8 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
         consumer = account -> {
           ViewController<?> context = navigation.getCurrentStackItem();
           if (context != null) {
-            account.tdlib().awaitInitialization(() -> account.tdlib().ui().openTelegramUrl(new TdlibContext(MainActivity.this, tdlib), url, null, null));
+            Tdlib selected = account.tdlib();
+            selected.awaitInitialization(() -> selected.ui().openTelegramUrl(new TdlibContext(MainActivity.this, selected), url, null, null));
           }
         };
         text = Lang.getString(R.string.OpenLinkAs);
@@ -1396,6 +1399,14 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
     tdlib.awaitInitialization(() -> {
       tdlib.incrementUiReferenceCount();
       handler.post(() -> {
+        // Stale notifications must never inherit an open private session.
+        if (isFinishing() || isDestroyed() || !tdlib.isAuthorized() || !PrivateChats.visible(tdlib, chatId)) {
+          tdlib.decrementUiReferenceCount();
+          if (!isFinishing() && !isDestroyed() && navigation.isEmpty() && account.tdlib().isAuthorized()) {
+            initMainController(null, null, null);
+          }
+          return;
+        }
         final TdlibContext context = new TdlibContext(this, tdlib);
         final TdlibUi.ChatOpenParameters params = new TdlibUi.ChatOpenParameters().onDone(tdlib::decrementUiReferenceCount);
         if (specificMessageId != 0)

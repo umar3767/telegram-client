@@ -1,0 +1,3 @@
+<!-- Keep the wing tips within the adaptive mask's central 66 dp circle. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/orvio_symbol" android:inset="8%" />

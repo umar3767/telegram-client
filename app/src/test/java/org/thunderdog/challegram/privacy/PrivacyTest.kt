@@ -29,6 +29,17 @@ class PrivacyTest {
     assertEquals(setOf(-202L), restored.chats)
     assertEquals(2, hidden.chats.size)
   }
+  @Test fun accepts1821AccountRecordWithoutMigration() {
+    // Fixed v1 layout from 1821, independent of the current encoder.
+    val record = java.nio.ByteBuffer.allocate(33)
+      .putInt(1).putLong(501L).putInt(2).putLong(711L).putLong(-202L).put(0).array()
+    val saved = SpaceState.decode(record, 501L)
+    assertEquals(setOf(711L, -202L), saved.chats)
+    assertFalse(saved.hasPin)
+    assertArrayEquals(record, saved.encode(501L))
+    assertTrue(runCatching { SpaceState.decode(record, -501L) }.isFailure)
+  }
+
   @Test fun wrongAccountAndDamagedStateRejected() {
     val bytes = SpaceState().move(1, true).encode(64)
     assertTrue(runCatching { SpaceState.decode(bytes, 65) }.isFailure)

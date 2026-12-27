@@ -2027,7 +2027,10 @@ public class TdlibUi extends Handler {
   }
 
   public void openChat (final TdlibDelegate context, final @NonNull TdApi.Chat chatFinal, final @Nullable ChatOpenParameters params) {
-    if (!PrivateAccess.allowed(tdlib, chatFinal.id)) return;
+    if (!PrivateAccess.allowed(tdlib, chatFinal.id)) {
+      if (params != null) tdlib.runOnUiThread(params::onDone);
+      return;
+    }
     if (params != null && params.highlightMessageId != null) {
       params.highlightMessageId = new MessageId(chatFinal.id, params.highlightMessageId.getMessageId(), params.highlightMessageId.getOtherMessageIds());
     }
@@ -3124,7 +3127,7 @@ public class TdlibUi extends Handler {
                 after.runWithBool(true);
               }
             } catch (Throwable t) {
-              Log.e("Unable to open instantView, url:%s", t, url);
+              Log.e("Unable to open instantView (%s)", t.getClass().getSimpleName());
               UI.showToast(R.string.InstantViewUnsupported, Toast.LENGTH_SHORT);
               UI.openUrl(externalUrl);
             }
@@ -3476,7 +3479,7 @@ public class TdlibUi extends Handler {
         .build();
       return newUri.toString();
     } catch (Throwable t) {
-      Log.i("Unable to pre process url: %s", t, url);
+      Log.i("Unable to process URL (%s)", t.getClass().getSimpleName());
     }
     return url;
   }
@@ -5220,7 +5223,7 @@ public class TdlibUi extends Handler {
 
     if (context instanceof org.thunderdog.challegram.ui.ChatsController && PrivateChats.visible(tdlib, chatId)) {
       ids.append(R.id.btn_privateSpace);
-      strings.append("В приватные чаты");
+      strings.append(context.context().getString(R.string.space_move));
       colors.append(ViewController.OptionColor.NORMAL);
       icons.append(R.drawable.baseline_lock_24);
     }
@@ -5784,7 +5787,7 @@ public class TdlibUi extends Handler {
     final boolean hasSelect = canSelect && onSelect != null;
     if (allowInteractions && context instanceof org.thunderdog.challegram.ui.ChatsController && PrivateChats.visible(tdlib, chatId)) {
       ids.append(R.id.btn_privateSpace);
-      strings.append("В приватные чаты");
+      strings.append(context.context().getString(R.string.space_move));
       icons.append(R.drawable.baseline_lock_24);
     }
     if (allowInteractions) {

@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.telegram;
 
+import org.thunderdog.challegram.privacy.PrivateChats;
 import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
@@ -955,7 +956,7 @@ public class TdlibSettingsManager implements CleanupStartupDelegate {
         }
       }
     }
-    return resultChatId;
+    return PrivateChats.visible(tdlib, resultChatId) ? resultChatId : 0;
   }
 
   public static class NotificationProblems {
@@ -1061,7 +1062,7 @@ public class TdlibSettingsManager implements CleanupStartupDelegate {
       .append("Total: ").append(problems.totalCount).append("\n")
       .append("Now: ").append(Lang.getTimestamp(System.currentTimeMillis(), TimeUnit.MILLISECONDS));
     for (NotificationError error : problems.errors) {
-      if (error.info == null)
+      if (error.info == null || !PrivateChats.visible(tdlib, error.chatId))
         continue;
       b.append("\n\n");
       if (error.eventCount < problems.totalCount) {

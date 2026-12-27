@@ -18,6 +18,7 @@ internal object PrivateVault {
   private const val ALIAS = "orvio.local.space.1"
   private val accounts = ConcurrentHashMap<Long, SpaceState>()
   private val broken = ConcurrentHashMap.newKeySet<String>()
+  private val damagedOwners = ConcurrentHashMap<Long, Boolean>()
   private val empty = SpaceState()
   private lateinit var folder: File
   @Volatile private var ready = false
@@ -34,6 +35,7 @@ internal object PrivateVault {
     ready = false
     accounts.clear()
     broken.clear()
+    damagedOwners.clear()
     try {
       folder = File(context.noBackupFilesDir, "local-space")
       if (!folder.isDirectory && !folder.mkdirs()) return
@@ -58,7 +60,8 @@ internal object PrivateVault {
 
   fun state(owner: Long): SpaceState? {
     if (!ready || owner == 0L && (accounts.isNotEmpty() || broken.isNotEmpty())) return null
-    if (broken.isNotEmpty() && fileName(owner) in broken) return null
+    // Avoid hashing the account id for every row when any record is damaged.
+    if (broken.isNotEmpty() && damagedOwners.computeIfAbsent(owner) { fileName(it) in broken }) return null
     return accounts[owner] ?: empty
   }
 

@@ -176,6 +176,8 @@ public final class OrvioUiAudit extends Instrumentation {
         require(preview.getManager().getAdapter().getMessageCount() > 0 &&
           preview.getMessagesView().getChildCount() > 1, "visible preview messages");
       });
+      BrandChecks.checkAll(this);
+      result.putString("branding", "passed");
       PrivacyChecks.checkAll(this, activity, tdlib);
       result.putString("privacy", "passed");
       // Match the synthetic smoke fixture before damaging only its temporary vault.

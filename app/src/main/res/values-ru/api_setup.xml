@@ -1,0 +1,13 @@
+<resources>
+  <string name="api_title">Доступ к Telegram</string>
+  <string name="api_help">Введите данные своего приложения из раздела API development tools.</string>
+  <string name="orvio_caption">Неофициальный клиент Telegram</string>
+  <string name="api_local">Ключи шифруются и хранятся только на этом устройстве.</string>
+  <string name="api_hash_hint">API Hash · 32 символа</string>
+  <string name="api_continue">Сохранить и продолжить</string>
+  <string name="api_invalid">Укажите положительный числовой API ID и API Hash из 32 символов 0–9 и a–f.</string>
+  <string name="api_rejected">Telegram отклонил данные приложения. Проверьте API ID и API Hash и введите их заново.</string>
+  <string name="api_storage_error">Защищённое хранилище недоступно. Разблокируйте устройство и повторите попытку. При сохранении прежняя запись будет заменена.</string>
+  <string name="api_saving">Сохранение…</string>
+  <string name="api_offline">Нет подключения. Подключитесь к интернету и повторите попытку.</string>
+</resources>
