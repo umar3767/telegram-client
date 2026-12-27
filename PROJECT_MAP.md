@@ -45,3 +45,7 @@ Paths below are relative to `app/src/main/java/org/thunderdog/challegram/` unles
 - JVM checks live in `app/src/test/java/org/thunderdog/challegram/privacy/PrivacyTest.kt`. Android checks are in `app/src/androidTest/java/org/thunderdog/challegram/{OrvioUiAudit.java,PrivacyChecks.kt}`. `scripts/startup-smoke.py` in signed mode installs the owner-signed 1818 baseline, saves an offline fixture, upgrades to 1819 with data retained and reinstalls it.
 
 - 1821 gesture routing: `MainActivity.dispatchTouchEvent` calls `navigation/HeaderView.observePrivateHold` before parent dispatch; `privacy/TitleGesture.kt` owns the sequence; `ui/MainController.canOpenPrivateSpace` validates the selected pager page, foreground and overlay state. Repeated gesture test: `PrivacyChecks.kt`.
+
+## FINAL AUDIT + BRANDING preparation
+- Read `FINAL_AUDIT_BRIEF.md` for scoped final audit, branding, signing and owner acceptance requirements. Selected icon reference will be `.agents/branding/telegram-z-icon.png` after owner approval; it is not a runtime asset.
+- Brand label in `local.properties.sample`, `app/build.gradle.kts`, first-run `app/src/main/res/values/api_setup.xml`; launcher resources in `app/src/main/res/drawable/orvio_{mark,symbol}.xml`, `app/src/main/res/mipmap-anydpi-v21/` and `app/src/sinceOreo/res/mipmap-anydpi-v26/`. APK label assertions in `scripts/check-debug-apk.sh` and smoke script where applicable. Keep stable resource identifiers, storage aliases and package.

@@ -93,3 +93,8 @@ DESIGN & MOTION, PRIVACY and FINAL AUDIT have not started.
 
 ## PRIVACY HOTFIX · 1821 (verification pending)
 - The owner confirmed 1820 could open once, then reported the gesture no longer opened after restarting. Exact device cause not established. Move capture to MainActivity before parent interception; maintain cancellation, passcode/drawer/popup and foreground gates, use current selected chat page rather than transient child cache. Repeat the actual filter-title hold and short-tap regression three times in the same activity. No changes to encrypted state, PIN, identity or signing policy. CI and physical-device acceptance pending.
+
+### 1821 verification and owner acceptance
+- [Candidate CI 52066434764](https://github.com/umar3767/telegram-client/actions/runs/52066434764) at `1d3897683514599b73dd3ec4193027dda602c208` passed build/lint, 5 API and 5 privacy unit tests, Android 15 audit and privacy checks; candidate APK SHA-256 `82c2c530d794fee9c942eb7741ccf9ac2a5148d103d1862910e54a281f50c135`.
+- [Owner signature CI 52071511857](https://github.com/umar3767/telegram-client/actions/runs/52071511857) passed policy, sign and emulator upgrade/relaunch from signed 1820. SHA-256 `a81594e736c47ae5b3f2ac6944e62561c0d5c61755864f76fffa6b73e3764aad` matched archived `signed-orvio` (ID 17960601874). GitHub rejected tag creation/publication (HTTP 403); the exact APK was extracted and delivered to the owner directly. Owner reported everything works on Redmi after installing 1821. No comprehensive on-device privacy/security or performance measurements claimed.
+- Owner requested final audit plus new Telegram Z brand and icon. See [FINAL_AUDIT_BRIEF.md](FINAL_AUDIT_BRIEF.md). Icon selection pending; no implementation/build started for this milestone.

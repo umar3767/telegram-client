@@ -7,3 +7,6 @@ For the next user-approved redesign, read DESIGN_REFINEMENT.md. It supplements D
 
 ## Next milestone — PRIVACY
 Read PRIVACY_BRIEF.md. The owner approved the 1818 design; preserve it. The signing identity is now pinned. Do not start another design refinement; avoid any change to existing appearance except the requested title and private-space UI.
+
+## Active milestone — FINAL AUDIT + BRANDING
+Read [FINAL_AUDIT_BRIEF.md](FINAL_AUDIT_BRIEF.md) first. The 1821 gesture fix is accepted by the owner. Preserve approved design, existing privacy behavior, package and permanent signing. New brand and icon reference must follow the brief; don't start a new design phase. Reuse CI/cache and batch the final audit and brand update into one candidate build. No duplicate repository/tool installation or speculative feature work.
