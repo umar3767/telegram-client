@@ -24,9 +24,11 @@ class TitleGesture(private val header: View) {
     val controller = target
     if (controller != null && hold.fire(SystemClock.uptimeMillis())) {
       // Retain ownership until UP/CANCEL, even after navigation starts.
+      val title = pressedTitle
       target = null
       pressedTitle = null
-      if (header.hasWindowFocus() && controller.canOpenPrivateSpace()) controller.openPrivateSpace()
+      if (title?.isShown == true && header.isShown && header.hasWindowFocus() &&
+        controller.canOpenPrivateSpace()) controller.openPrivateSpace()
     }
   }
 
@@ -46,7 +48,8 @@ class TitleGesture(private val header: View) {
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         cancel()
-        if (controller == null || title == null || !title.isShown || !controller.canOpenPrivateSpace()) return false
+        if (controller == null || title == null || !header.isShown || !header.hasWindowFocus() ||
+          !title.isShown || !controller.canOpenPrivateSpace()) return false
         x = event.rawX
         y = event.rawY
         val pos = IntArray(2)
@@ -59,7 +62,9 @@ class TitleGesture(private val header: View) {
             val layout = title.layout ?: return false
             val localX = tx - title.totalPaddingLeft + title.scrollX
             // Vertical gravity can move the text within the title view.
-            if (localX !in layout.getLineLeft(0)..layout.getLineRight(0)) return false
+            val left = minOf(layout.getLineLeft(0), layout.getLineRight(0))
+            val right = maxOf(layout.getLineLeft(0), layout.getLineRight(0))
+            if (localX !in left..right) return false
           }
           is ToggleHeaderView2 -> {
             val left = title.paddingLeft.toFloat()
@@ -71,7 +76,11 @@ class TitleGesture(private val header: View) {
         target = controller
         pressedTitle = title
         hold.down(event.downTime)
-        header.handler.postAtTime(activate, event.downTime + TitleHold.DELAY)
+        val handler = header.handler
+        if (handler == null || !handler.postAtTime(activate, event.downTime + TitleHold.DELAY)) {
+          cancel()
+          return false
+        }
         return true
       }
       else -> {
@@ -80,7 +89,8 @@ class TitleGesture(private val header: View) {
         if (pending != null) {
           val dx = event.rawX - x
           val dy = event.rawY - y
-          if (pending !== controller || event.pointerCount != 1 || dx*dx + dy*dy > slop*slop) {
+          if (pending !== controller || pressedTitle !== title || event.pointerCount != 1 ||
+            dx*dx + dy*dy > slop*slop) {
             abortPending()
           } else if (event.actionMasked == MotionEvent.ACTION_UP) {
             val click = pressedTitle

@@ -1476,8 +1476,12 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
   }
 
   @Override public boolean dispatchTouchEvent (android.view.MotionEvent event) {
-    if (event.getPointerCount() > 1 && navigation != null && navigation.getHeaderView() != null) {
-      navigation.getHeaderView().cancelPrivateHold();
+    if (navigation != null && navigation.getHeaderView() != null) {
+      final boolean eligible = !isPasscodeShowing() && !isWindowPopupShowing() &&
+        (getDrawer() == null || (!getDrawer().isVisible() && !getDrawer().isAnimating()));
+      if (navigation.getHeaderView().observePrivateHold(event, eligible)) {
+        return true;
+      }
     }
     return super.dispatchTouchEvent(event);
   }

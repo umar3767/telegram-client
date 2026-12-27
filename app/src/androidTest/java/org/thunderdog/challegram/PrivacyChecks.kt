@@ -114,10 +114,10 @@ object PrivacyChecks {
     val customCount = AtomicInteger()
     val shortClicks = AtomicInteger()
     val legacyLongClicks = AtomicInteger()
-    val customFired = CountDownLatch(1)
+    val customFired = java.util.concurrent.Semaphore(0)
     val customTarget = object : TitleGesture.Target {
       override fun canOpenPrivateSpace() = true
-      override fun openPrivateSpace() { customCount.incrementAndGet(); customFired.countDown() }
+      override fun openPrivateSpace() { customCount.incrementAndGet(); customFired.release() }
     }
     lateinit var custom: org.thunderdog.challegram.navigation.ToggleHeaderView2
     lateinit var container: android.widget.FrameLayout
@@ -154,13 +154,19 @@ object PrivacyChecks {
       customTouch(MotionEvent.ACTION_UP, now)
     }
     check(shortClicks.get() == 1 && customCount.get() == 0)
-    val customStart = SystemClock.uptimeMillis()
-    test.runOnMainSync { customTouch(MotionEvent.ACTION_DOWN, customStart) }
-    check(customFired.await(10, TimeUnit.SECONDS))
-    test.runOnMainSync {
-      customTouch(MotionEvent.ACTION_UP, customStart)
-      (container.parent as ViewGroup).removeView(container)
+    // Repeat without restarting the activity; every new DOWN must re-arm the gesture.
+    repeat(3) { attempt ->
+      val customStart = SystemClock.uptimeMillis()
+      test.runOnMainSync { customTouch(MotionEvent.ACTION_DOWN, customStart) }
+      check(customFired.tryAcquire(10, TimeUnit.SECONDS))
+      test.runOnMainSync {
+        customTouch(MotionEvent.ACTION_UP, customStart)
+        val now = SystemClock.uptimeMillis()
+        customTouch(MotionEvent.ACTION_DOWN, now)
+        customTouch(MotionEvent.ACTION_UP, now)
+      }
+      check(customCount.get() == attempt + 1 && shortClicks.get() == attempt + 2 && legacyLongClicks.get() == 0)
     }
-    check(customCount.get() == 1 && shortClicks.get() == 1 && legacyLongClicks.get() == 0)
+    test.runOnMainSync { (container.parent as ViewGroup).removeView(container) }
   }
 }

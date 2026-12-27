@@ -107,12 +107,11 @@ public class HeaderView extends FrameLayoutFix implements View.OnClickListener, 
 
   public void cancelPrivateHold () { privateHold.cancel(); }
 
-  @Override public boolean dispatchTouchEvent (MotionEvent event) {
-    ViewController<?> c = stack != null && !shouldIgnoreTouches() ? stack.getCurrent() : null;
-    boolean tracking = privateHold.observe(event,
+  // Called exactly once from MainActivity, before any parent or child can intercept.
+  public boolean observePrivateHold (MotionEvent event, boolean eligible) {
+    ViewController<?> c = eligible && stack != null && isShown() && !shouldIgnoreTouches() ? stack.getCurrent() : null;
+    return privateHold.observe(event,
       c instanceof org.thunderdog.challegram.ui.MainController ? (org.thunderdog.challegram.ui.MainController) c : null, title);
-    // Own the title sequence before the child View can schedule its native long-click.
-    return tracking || super.dispatchTouchEvent(event);
   }
 
   @Override public void onWindowFocusChanged (boolean focus) {

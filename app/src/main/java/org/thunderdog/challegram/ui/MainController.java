@@ -392,10 +392,17 @@ public class MainController extends ViewPagerController<Void> implements org.thu
   }
 
   @Override public boolean canOpenPrivateSpace () {
-    return isFocused() && !isDestroyed() && !inSearchMode() && !inSelectMode() &&
-      displayTabsAtBottom() && (!useGlobalFilter() || globalFilter == FILTER_NONE) &&
-      getCurrentPagerItem() instanceof ChatsController && !context.navigation().isAnimating() &&
-      context.navigation().getCurrentStackItem() == this;
+    if (!isFocused() || isDestroyed() || inSearchMode() || inSelectMode() ||
+        !displayTabsAtBottom() || (useGlobalFilter() && globalFilter != FILTER_NONE) ||
+        !UI.isResumed() || context.isPasscodeShowing() || context.isWindowPopupShowing() ||
+        (context.getDrawer() != null && (context.getDrawer().isVisible() || context.getDrawer().isAnimating())) ||
+        context.navigation().isAnimating() || context.navigation().getCurrentStackItem() != this) {
+      return false;
+    }
+    // A folder refresh can invalidate the cached child while the visible pager is still on chats.
+    // Check the selected page, not the presence of a transient cached ChatsController instance.
+    int position = getCurrentPagerItemPosition();
+    return position >= 0 && position < getPagerItemCount() && (hasFolders() || position == POSITION_CHATS);
   }
 
   private @Nullable ToggleHeaderView2 toggleHeaderView;
