@@ -1,6 +1,6 @@
 # [Telegram X](https://play.google.com/store/apps/details?id=org.thunderdog.challegram) — a slick experimental Telegram client based on [TDLib](https://core.telegram.org/tdlib).
 
-![Telegram X](/images/feature.png)
+[Original Telegram X project artwork](https://github.com/TGX-Android/Telegram-X/tree/2258d6dbb5c2a163dd017a1607dce3b783292502/images)
 
 This is the complete source code and the build instructions for the official alternative Android client for the Telegram messenger, based on the [Telegram API](https://core.telegram.org/api) and the [MTProto](https://core.telegram.org/mtproto) secure protocol via [TDLib](https://github.com/TGX-Android/tdlib).
 
